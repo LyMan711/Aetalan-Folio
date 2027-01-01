@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PHerc. 0358 | Three planes</title>
+<style>
+:root{color-scheme:dark;--sea:#72dedb;--gold:#ffb464;--dust:#a2b4ad;--panel:#162523;--line:#364440;--rose:#f79cd0;--chalk:#ecefe6}
+*{box-sizing:border-box}body{background:#0d1918;color:var(--chalk);margin:0;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+header,main,footer{width:min(1370px,94%);margin:0 auto}
+header,.row,footer,.dial,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.row,footer,.bar{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding:16px 0;letter-spacing:.09em;font-size:13px}
+button,select,label.toggle{border:1px solid #4d625b;color:inherit;padding:6px 11px;min-height:34px;background:#182825;border-radius:7px;cursor:pointer;font:inherit;max-width:100%}
+button:hover,select:hover{border-color:var(--sea)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button[aria-pressed=true]{background:#d9e8dc;color:#142121}
+input{accent-color:#80cebf;margin:0;cursor:pointer;vertical-align:middle}
+input[type=range]{height:23px;min-width:45px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(20px,2.6vw,31px);line-height:1.35;font-weight:620;letter-spacing:.03em}
+h2{font-size:21px;font-weight:600}h3{font-size:15px;display:flex;align-items:center;gap:8px}
+p,small,details,footer{color:var(--dust);font-size:14px}
+code,output{font:14px/1.6 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+#controls{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:space-between;align-items:center;margin:13px 0}
+#contrast{width:112px}#magnify{width:100px}
+.top{margin:20px 0 7px}.top p{margin-top:5px}
+#loc{color:var(--gold);font-size:16px}
+.switches{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-weight:550}
+#planes{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;grid-template-rows:auto auto}
+.pane,article{padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:13px;min-width:0}
+.pane.main{grid-row:span 2;display:flex;flex-direction:column}
+.chart{position:relative;display:grid;place-content:center;overflow:hidden;background:#081010;margin:8px 0;border-radius:6px;height:clamp(158px,21.5vh,276px)}
+.main .chart{height:calc(2 * clamp(158px,21.5vh,276px) + 106px);flex:1 1 auto}
+.chart canvas{display:block;touch-action:none;cursor:crosshair;max-width:100%}
+.dial{flex-wrap:nowrap;gap:8px}
+.dial input{flex:1;width:10px}.dial button{width:36px;font-size:17px;line-height:1}
+.readout{display:flex;align-items:center;gap:12px;margin:12px auto}
+#status{color:#ffcca4;flex:1}
+#guide{margin:0 0 20px}
+#surfaces{border-top:1px solid var(--line);padding-top:22px;margin-top:16px}
+#trio{display:grid;gap:13px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
+#trio canvas{display:block;width:100%;height:auto;cursor:crosshair;margin-top:8px;border-radius:5px}
+#trio .same{color:var(--dust);font-size:13px}
+#scale{color:var(--dust);font-size:13px}details{margin:18px 0;border-top:1px solid var(--line);padding:15px 0}
+summary{cursor:pointer}details p{margin-top:8px}
+footer{border-top:1px solid var(--line);padding:16px 0;margin:12px auto;font-size:12px}
+@media(max-width:840px){
+ body{font-size:14px}
+ header{font-size:12px;padding:10px 0}
+ #planes{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .pane.main{grid-row:auto;grid-column:span 2}.main .chart{height:clamp(270px,45vh,460px)}
+ .chart{height:clamp(118px,25vw,240px)}
+ .pane,article{padding:8px}.dial{gap:5px}.dial button{width:28px;padding:0}
+ .switches,.row,.bar{gap:6px}#trio{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #trio article:last-child{grid-column:span 2;max-width:400px}
+ .pane .bar button{font-size:12px;padding:3px 7px}
+ code,output{font-size:12px}#loc{font-size:14px}
+ button,select,label.toggle{padding:6px 9px}.readout{flex-wrap:wrap}
+}
+</style></head>
+<body>
+<header><b>PHerc. 0358 &nbsp; / &nbsp; CT &nbsp; · &nbsp; 9.362 µm</b><div class="switches"><code id="finger"></code><button id="lang">English</button></div></header>
+<main>
+<div class="row top"><div><h1 id="title"></h1><p id="subtitle"></p></div><div class="switches"><select id="landmark"></select><button id="home"></button></div></div>
+<div id="controls">
+<div class="switches">
+<label class="toggle" style="color:var(--sea)"><input id="old" type="checkbox" checked style="accent-color:var(--sea)"><span id="oldName"></span></label>
+<label class="toggle" style="color:var(--gold)"><input id="proposed" type="checkbox" checked style="accent-color:var(--gold)"><span id="proposedName"></span></label>
+<label class="toggle" style="color:var(--rose)"><input id="third" type="checkbox" style="accent-color:var(--rose)"><span id="thirdName"></span></label>
+<select id="compare"></select>
+</div>
+<div class="switches">
+<label><input id="guides" type="checkbox" checked> <span id="crossName"></span></label>
+<label><span id="contrastName"></span> <input id="contrast" type="range" min="0" max="6" value="3" step="1"></label>
+<label><span id="zoomName"></span> <input id="magnify" type="range" min="1" max="4" value="1" step=".25"></label>
+</div></div>
+<div class="row" style="margin-bottom:9px"><output id="loc"></output><span id="scale"></span></div>
+<section id="planes"></section>
+<div class="readout"><output id="picked"></output><span id="status" role="status"></span></div>
+<p id="guide"></p>
+<section id="surfaces">
+<div class="bar"><h2 id="surfaceHead"></h2><div class="switches"><label for="depth" id="layer"></label><select id="depth"><option value="0">0</option><option value="1" selected>+2</option><option value="2">+4</option></select></div></div>
+<p id="surfaceInfo"></p><div id="trio"></div>
+</section>
+<details><summary id="more"></summary><p id="method"></p><p id="gaps"></p><p id="design"></p></details>
+</main>
+<footer><span>Vesuvius Challenge · CT Scans of Herculaneum Papyri &nbsp; / &nbsp; The Greek Library Team</span><span id="private"></span></footer>
+<script>
+"use strict";
+const data=@@DATA@@;
+const $=id=>document.getElementById(id),say=(id,text)=>$(id).textContent=text;
+const tr=(a,b)=>zh?a:b,fmt=n=>n.toLocaleString("en-US"),clamp=(u,low,high)=>Math.max(low,Math.min(high,u));
+const {cube:{size:S,low:L,parts,observed},shape:[rows,cols],refs,spots}=data,total=S[0]*S[1]*S[2];
+const bytes=s=>{const binary=atob(s),b=new Uint8Array(binary.length);for(let i=0;i<b.length;i++)b[i]=binary.charCodeAt(i);return b};
+const index=(x,y,z)=>x+S[0]*(y+S[1]*z);
+const scan=new Int16Array(total).fill(-1);
+for(const {size:[w,h,d],at:[x,y,z],data:part} of parts){
+ const raw=bytes(part);
+ for(let k=0;k<d;k++)for(let j=0;j<h;j++){const start=(k*h+j)*w;scan.set(raw.subarray(start,start+w),index(x,y+j,z+k))}
+}
+parts.length=0;
+const images=[],records={},flags=bytes(data.flags);
+for(const [id,entry] of Object.entries(data.geometry)){
+ const xyz=new Float32Array(bytes(entry.xyz).buffer),tri=[];
+ for(let r=0;r<rows-1;r++)for(let c=0;c<cols-1;c++){
+  const a=3*(r*cols+c),b=a+3,d=a+3*cols,f=d+3;
+  if(Number.isFinite(xyz[a]+xyz[b]+xyz[f]+xyz[d]))tri.push(a,b,f,a,f,d)
+ }
+ const pics=entry.pictures.map(p=>{const img=new Image();img.src="data:image/png;base64,"+p;images.push(img);return img});
+ records[id]={xyz,pics,tri,normals:new Float64Array(bytes(entry.normals).buffer)}
+}
+const surf=name=>records[refs[name]];
+const axes=[[0,1,2],[0,2,1],[1,2,0]],axis="XYZ",colors=["#72dedb","#ffb464","#f79cd0"];
+let zh=navigator.language.toLowerCase().startsWith("zh"),chief=0,at=[0,0,0],knot=null,warning="",ready=false;
+let panes=[],layers=[],view=location.hash.slice(1);
+function make(tag,parent,cls="",label=""){
+ const el=document.createElement(tag);el.className=cls;el.textContent=label;parent.append(el);return el
+}
+function names(){return {old:tr("旧稿","Original"),proposed:tr("提议","Proposed"),center:tr("中心起步","Central start"),reached:tr("追得最远","Widest reach"),fraction:tr("吻合比例","Agreement ratio"),median:tr("九路中位","Median of nine"),later:tr("后稿，仅复核","Later revision")}}
+function labels(){return {focus:tr("复核落点","Review focus"),both:tr("两处都有纹","Both have an edge"),old:tr("仅原位有纹","Original edge only"),new:tr("仅新位有纹","Proposed edge only"),neither:tr("都没见到纹","Neither"),partial:tr("缺部分证据","Partial data"),small:tr("小改动","Small edit"),fixed:tr("回看改善处","Closer to later"),harm:tr("回看误伤处","Farther from later"),unknown:tr("回看缺测处","Missing profile")}}
+function selectOptions(id,values,labels,initial){
+ const s=$(id),pick=s.value||initial;s.replaceChildren();
+ for(const v of values){const el=make("option",s,"",labels[v]);el.value=v}
+ s.value=values.includes(pick)?pick:values[0]
+}
+function note(){
+ document.documentElement.lang=tr("zh","en");
+ say("lang",tr("English","中文"));say("finger",tr("提议 ","Edit ")+data.id+" · CT "+data.crop);
+ say("title",tr("从三个方向切开同一点","The same point in three planes"));
+ say("subtitle",tr("拖动切片，或点图里的纹路。三张图会一起定位。","Slide through the scan or pick a point. All three views stay aligned."));
+ const words=names();say("oldName",words.old);say("proposedName",words.proposed);
+ say("thirdName",tr("叠对照","Overlay"));say("crossName",tr("十字","Guides"));
+ say("contrastName",tr("对比","Contrast"));say("zoomName",tr("放大","Zoom"));
+ say("home",tr("回到起点","Reset view"));
+ selectOptions("compare",Object.keys(refs).filter(k=>!["old","proposed"].includes(k)),words,"center");
+ selectOptions("landmark",Object.keys(spots),labels(),"focus");
+ $("compare").ariaLabel=tr("对照方法","Comparator");$("landmark").ariaLabel=tr("检查位置","Inspection site");
+ say("surfaceHead",tr("沿着纸面看纹理","Look along the surface"));
+ say("layer",tr("法线偏移量（体素）","Normal offset in voxels"));
+ say("surfaceInfo",tr("点纹理回到该像素采样位置最近的 CT 格点。三幅图同一行列，斜纹处缺扫描或纸面。","Click to jump to the nearest voxel at this pixel’s sampling depth. All views share chart coordinates. Hatching marks missing data."));
+ say("guide",tr("滚轮每次前进一层。先关掉彩线看看原图，再打开比较。彩线只表示网格切口，缺扫描处也能有线。","Use the wheel one slice at a time. Hide the lines to read the raw scan. They are mesh cuts and may extend across missing CT."));
+ say("more",tr("原始数据、对照和范围","Sampling, controls and limits"));
+ say("method",tr("CT 按原始格点取样，对比滑杆最左端显示原灰度。彩线由完整网格单元的三角形与切面相交而来。下方纹理把每个网格间隔分四份，沿单位法线偏移，在原扫描中做三线性取样。","Native voxel cuts. Contrast at the left stop gives raw intensities. Lines intersect only triangles from complete chart cells. Texture uses four intervals per knot spacing and trilinear sampling along a unit normal."));
+ say("gaps",tr("局部体积 ","Local volume ")+S.join(" × ")+tr("，有扫描的格点占 "," voxels. Recorded ")+(observed/total*100).toFixed(1)+"%.  "+fmt(data.inside)+" / "+fmt(data.count)+tr(" 个大幅改动的前后位置均在框中。纹理的范围可能比切片更大。"," large moves have both endpoints in the box. Textures may extend farther."));
+ say("design",tr("对照在相同框内重新选路线，没有重新选框。","Controls reroute inside this window without repeating the whole-window selection. ")+(refs.later?tr("后稿与回看落点仅用于事后复查。后稿来自同一次扫描，仍可能有误。","The later chart and retrospective sites are for review only. That revision can also be wrong."):""));
+ say("private",tr("本机研究 · 含原始扫描 · 请勿外传","Private research copy · Contains CT data"));
+}
+function paths(geom,id,depth){
+ const {xyz:x,tri:t}=geom,[u,v,w]=axes[id],z=L[w]+depth,lines=[];
+ for(let i=0;i<t.length;i+=3){
+  const a=t[i],b=t[i+1],c=t[i+2];
+  if((x[a+w]>z)===(x[b+w]>z)&&(x[b+w]>z)===(x[c+w]>z))continue;
+  const seg=[];
+  function edge(p,q){
+   const f=x[p+w],g=x[q+w];if((f>z)===(g>z))return;
+   const s=(z-f)/(g-f);
+   seg.push(x[p+u]+s*(x[q+u]-x[p+u])-L[u]+.5,x[p+v]+s*(x[q+v]-x[p+v])-L[v]+.5)
+  }
+  edge(a,b);edge(b,c);edge(c,a);
+  if(seg.length===4&&Math.hypot(seg[0]-seg[2],seg[1]-seg[3])>1e-4)lines.push(seg)
+ }
+ return lines
+}
+function level(x){
+ const scale=[1,1.4,2,2.8,3.6,4.6,6][+$("contrast").value];
+ return scale===1?x:clamp(Math.round(116+(x-106)*scale),0,255)
+}
+function paint(ctx,X,Y,x,w=1){
+ ctx.beginPath();ctx.moveTo(X-11,Y);ctx.lineTo(X-3,Y);ctx.moveTo(X+3,Y);ctx.lineTo(X+11,Y);
+ ctx.moveTo(X,Y-11);ctx.lineTo(X,Y-3);ctx.moveTo(X,Y+3);ctx.lineTo(X,Y+11);ctx.strokeStyle=x;ctx.lineWidth=w;ctx.stroke()
+}
+function standard(ctx,r){
+ const px=clamp(r,1,2);ctx.setTransform(px,0,0,px,0,0);ctx.imageSmoothingEnabled=false
+}
+function raster(p){
+ const [u,v,w]=axes[p.id],span=S[u],height=S[v],z=at[w],buffer=p.layer;
+ const stamp=[z,$("contrast").value].join("-");
+ if(p.stamp===stamp)return buffer;
+ const ctx=buffer.getContext("2d"),pixels=ctx.createImageData(span,height);
+ const stride=[1,S[0],S[0]*S[1]];
+ for(let j=0,ptr=0;j<height;j++)for(let i=0;i<span;i++,ptr+=4){
+  const val=scan[z*stride[w]+i*stride[u]+j*stride[v]],missing=val<0;
+  const col=missing?((i+j)%10<2?43:23):level(val);
+  pixels.data[ptr]=col;pixels.data[ptr+1]=col+(missing?10:0);pixels.data[ptr+2]=col+(missing?8:0);pixels.data[ptr+3]=255
+ }
+ ctx.putImageData(pixels,0,0);p.stamp=stamp;return buffer
+}
+function plot(p){
+ const {canvas,host,id}=p,[u,v,w]=axes[id],rw=S[u],rh=S[v],r=clamp(devicePixelRatio,1,2);
+ const ww=host.clientWidth,hh=host.clientHeight;
+ if(!ww||!hh)return;
+ const sc=Math.min(ww/rw,hh/rh)*Number($("magnify").value);
+ const width=Math.floor(Math.min(ww,rw*sc)),height=Math.floor(Math.min(hh,rh*sc));
+ const sx=clamp((at[u]+.5)-width/(2*sc),0,rw-width/sc),sy=clamp((at[v]+.5)-height/(2*sc),0,rh-height/sc);
+ p.space={sc,sx,sy,width,height};
+ canvas.style.width=width+"px";canvas.style.height=height+"px";canvas.width=Math.round(width*r);canvas.height=Math.round(height*r);
+ const ctx=canvas.getContext("2d");standard(ctx,r);
+ ctx.drawImage(raster(p),-sx*sc,-sy*sc,rw*sc,rh*sc);
+ ctx.save();ctx.scale(sc,sc);ctx.translate(-sx,-sy);ctx.lineCap="round";
+ const idents=["old","proposed",$("compare").value],toggle=["old","proposed","third"];
+ const seen=new Set();p.lines=[];
+ for(let m=0;m<3;m++){
+  const name=idents[m],key=refs[name];
+  if(!$(toggle[m]).checked||seen.has(key))continue;
+  seen.add(key);
+  const lines=paths(surf(name),id,at[w]);p.lines.push([name,lines.length]);
+  ctx.beginPath();for(const [x,y,X,Y] of lines){ctx.moveTo(x,y);ctx.lineTo(X,Y)}
+  ctx.strokeStyle="rgba(4,14,12,.62)";ctx.lineWidth=3.2/sc;ctx.stroke();
+  ctx.strokeStyle=colors[m];ctx.lineWidth=(m===2?1.6:1.85)/sc;ctx.stroke()
+ }
+ ctx.restore();
+ if($("guides").checked){
+  const x=(at[u]+.5-sx)*sc,y=(at[v]+.5-sy)*sc;
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.moveTo(x,0);ctx.lineTo(x,height);
+  ctx.setLineDash([3,7]);ctx.strokeStyle="#ffffff85";ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);
+  paint(ctx,x,y,"#000a",3.3);paint(ctx,x,y,"#fff9df",1.3)
+ }
+ const scale=[500,250,100,50,25].find(m=>m/data.pitch*sc<width*.34)||10;
+ const bar=scale/data.pitch*sc;
+ ctx.fillStyle="#061312bf";ctx.fillRect(4,height-26,Math.max(56,bar+14),22);
+ ctx.fillStyle="#ffffff";ctx.fillRect(10,height-9,bar,2);ctx.font="11px system-ui";ctx.fillText(scale+" µm",10,height-12);
+ p.slider.value=at[w];
+ p.val.textContent=axis[w]+" = "+(at[w]+L[w])
+}
+function move(id,value){
+ const w=axes[id][2];at[w]=clamp(Math.round(value),0,S[w]-1);knot=null;warning="";redraw()
+}
+function arrange(){
+ const row=$("planes");row.replaceChildren();panes=[];
+ for(const id of [chief,...[0,1,2].filter(i=>i!==chief)]){
+  const [u,v,w]=axes[id],label=axis[u]+axis[v],main=id===chief;
+  const cell=make("div",row,"pane"+(main?" main":"")),bar=make("div",cell,"bar");
+  const swap=make("button",bar,"",label+(main?tr(" · 主视图"," · Main"):" ↗"));
+  swap.ariaLabel=tr("放大 ","Expand ")+label;swap.setAttribute("aria-pressed",String(main));
+  swap.onclick=()=>{chief=id;arrange();redraw()};
+  const val=make("output",bar);
+  const host=make("div",cell,"chart"),canvas=make("canvas",host);
+  canvas.ariaLabel=label+" CT";canvas.dataset.axes=label;
+  const line=make("div",cell,"dial");
+  const prev=make("button",line,"","−"),slider=make("input",line),next=make("button",line,"","+");
+  slider.type="range";slider.min=0;slider.max=S[w]-1;slider.step=1;slider.ariaLabel=axis[w];
+  prev.ariaLabel="−"+axis[w];next.ariaLabel="+"+axis[w];
+  slider.oninput=()=>move(id,+slider.value);
+  prev.onclick=()=>move(id,at[w]-1);next.onclick=()=>move(id,at[w]+1);
+  const layer=document.createElement("canvas");layer.width=S[u];layer.height=S[v];
+  const p={id,canvas,host,slider,val,layer};panes.push(p);
+  function pick(e){
+   const {sx,sy,sc}=p.space,b=canvas.getBoundingClientRect();
+   at[u]=clamp(Math.floor(sx+(e.clientX-b.left)/sc),0,S[u]-1);
+   at[v]=clamp(Math.floor(sy+(e.clientY-b.top)/sc),0,S[v]-1);
+   knot=null;warning="";redraw()
+  }
+  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pick(e)};
+  canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))pick(e)};
+  canvas.onwheel=e=>{e.preventDefault();move(id,at[w]+Math.sign(e.deltaY))}
+ }
+}
+// Use the same two stages of linear interpolation as the texture exporter.
+function interpolated(grid,r,c){
+ const i=Math.floor(r),j=Math.floor(c),y=r-i,x=c-j;
+ function mix(a,b,t){return t===0?a:a*(1-t)+b*t}
+ return [0,1,2].map(k=>{
+  const p=(i*cols+j)*3+k;
+  return mix(mix(grid[p],grid[p+cols*3],y),mix(grid[p+3],grid[p+3+cols*3],y),x)
+ })
+}
+function position(key,r,c,depth){
+ const p=interpolated(key.xyz,r,c),n=interpolated(key.normals,r,c),norm=Math.hypot(...n);
+ return norm>.2?p.map((v,i)=>v+depth*n[i]/norm):[NaN,NaN,NaN]
+}
+function visit(p,which){
+ const [r,c]=p,base=3*(r*cols+c);
+ const key=surf(which==="mid"?"old":which);
+ const point=which==="mid"?S.map((_,i)=>.5*(key.xyz[base+i]+surf("proposed").xyz[base+i])):
+   position(key,r,c,2*Number($("depth").value));
+ const next=point.map((x,i)=>Math.round(x)-L[i]);
+ if(next.some(n=>!Number.isFinite(n)))warning="hole";
+ else if(next.some((n,i)=>n<0||n>=S[i]))warning="outside";
+ else{at=next;knot=[r,c];warning=""}
+ redraw()
+}
+function texture(){
+ const keys=["old","proposed",$("compare").value],depth=Number($("depth").value);
+ const aliases=new Set();
+ layers.forEach(({caption,same,canvas},m)=>{
+  const name=keys[m],obj=surf(name),p=obj.pics[depth],id=refs[name];
+  caption.textContent=names()[name];
+  same.textContent=aliases.has(id)?tr("与前图相同","Same coordinates"):"";aliases.add(id);
+  const r=clamp(devicePixelRatio,1,2),w=Math.max(1,canvas.clientWidth),h=Math.round(w*p.height/p.width);
+  canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);canvas.style.height=h+"px";
+  const ctx=canvas.getContext("2d");standard(ctx,r);
+  ctx.fillStyle="#1e2c2b";ctx.fillRect(0,0,w,h);ctx.strokeStyle="#43514d";ctx.lineWidth=1;
+  ctx.beginPath();for(let x=-h;x<w;x+=8){ctx.moveTo(x,0);ctx.lineTo(x+h,h)}ctx.stroke();
+  const bit=document.createElement("canvas");bit.width=p.width;bit.height=p.height;
+  const t=bit.getContext("2d");t.drawImage(p,0,0);const img=t.getImageData(0,0,p.width,p.height);
+  for(let k=0;k<img.data.length;k+=4)img.data[k]=img.data[k+1]=img.data[k+2]=level(img.data[k]);
+  t.putImageData(img,0,0);ctx.drawImage(bit,0,0,w,h);
+  if(knot){
+   let x=(knot[1]*4+.5)*w/p.width,y=(knot[0]*4+.5)*h/p.height;
+   paint(ctx,x,y,"#041714",4);paint(ctx,x,y,colors[m],2)
+  }
+  canvas.onclick=e=>{
+   let b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*p.width,y=(e.clientY-b.top)/b.height*p.height;
+   let c=clamp(Math.floor(x)/4,0,cols-1),r=clamp(Math.floor(y)/4,0,rows-1);
+   visit([r,c],name);
+   if(!warning&&innerWidth<=840)$("planes").scrollIntoView({block:"nearest"})
+  }
+ })
+}
+let previousTexture="";
+function redraw(){
+ if(!ready)return;
+ for(const pane of panes)plot(pane);
+ const val=scan[index(...at)];
+ const xyz=at.map((v,i)=>axis[i]+" "+(v+L[i])).join("  ·  ");
+ say("loc",xyz+"  |  "+tr("灰度 ","Value ")+(val<0?"—":val));
+ say("scale",S.join(" × ")+"  ·  "+tr("有扫描 ","Observed ")+(100*observed/total).toFixed(1)+"%");
+ const cacheKey=[knot,$("contrast").value,$("depth").value,$("compare").value,innerWidth,zh].join("/");
+ if(cacheKey!==previousTexture){texture();previousTexture=cacheKey}
+ if(knot){
+  const [r,c]=knot,a=interpolated(surf("old").xyz,r,c),b=interpolated(surf("proposed").xyz,r,c);
+  const d=Math.hypot(...a.map((x,i)=>x-b[i]));
+  say("picked",tr("行 ","r ")+(r+data.box[0])+tr("　列 ","  c ")+(c+data.box[2])+(Number.isFinite(d)?tr("　移动 ","   Δ ")+d.toFixed(1)+tr(" 格"," vox")+" · "+(d*data.pitch).toFixed(0)+" μm":tr("　原稿无坐标","  Outside original chart")))
+ }else say("picked",tr("自由切片","Free slice"));
+ const reasons={hole:tr("该行列没有纸面坐标。","No chart knot here."),outside:tr("所选点超出了本地切片框，位置未变。","Outside the local CT box. Position unchanged.")};
+ let msg=warning?reasons[warning]:val<0?tr("十字处缺扫描，斜线填充。","No CT here. Missing data are hatched."):"";
+ if($("third").checked&&refs[$("compare").value]===refs.proposed)msg+=" "+tr("对照与提议完全重合。","Control and proposal coincide.");
+ say("status",msg)
+}
+function begin(){
+ note();arrange();
+ for(let m=0;m<3;m++){
+  const box=make("article",$("trio")),bar=make("div",box,"bar");
+  const caption=make("h3",bar),same=make("span",bar,"same");
+  caption.style.color=colors[m];
+  layers.push({caption,same,canvas:make("canvas",box)})
+ }
+ $("lang").onclick=()=>{zh=!zh;note();arrange();redraw()};
+ $("landmark").onchange=()=>visit(spots[$("landmark").value],"mid");
+ $("home").onclick=()=>{
+  $("magnify").value=1;$("contrast").value=3;$("guides").checked=true;
+  $("old").checked=$("proposed").checked=true;$("third").checked=false;
+  $("landmark").value="focus";chief=0;arrange();visit(spots.focus,"mid")
+ };
+ for(const id of ["old","proposed","third","guides","contrast","magnify","depth","compare"])$(id).oninput=redraw;
+ window.addEventListener("resize",redraw);
+ ready=true;
+ if(Object.hasOwn(spots,view))$("landmark").value=view;
+ if(refs.later&&["harm","fixed","unknown"].includes(view)){$("compare").value="later";$("third").checked=true}
+ visit(spots[$("landmark").value],"mid");
+ document.documentElement.dataset.ready="yes"
+}
+Promise.all(images.map(i=>i.decode())).then(begin)
+</script>
+</body></html>

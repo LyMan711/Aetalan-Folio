@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1100 477" width="1100" height="477">
+<title id="title">Where the five core proposals helped and hurt</title>
+<desc id="desc">Historical PHerc. 0358 results on 385 chunks. Gains of 1871, 212, 0, 112, 0 positions and losses of 0, 0, 284, 0, 0 positions, respectively. 215 losses were severe. The references are later revisions.</desc>
+<rect width="1100" height="477" rx="17" fill="#f4f2eb"/>
+<g font-family="Segoe UI, Arial, sans-serif" fill="#15343c">
+<text x="44" y="44" font-size="16" font-weight="700" fill="#08605f" letter-spacing="2">PHerc. 0358   /   HISTORICAL REPLAY   /   385 CHUNKS   /   CORE</text>
+<text x="44" y="91" font-size="34" font-weight="700">Five proposals. One concentrated failure.</text>
+<text x="44" y="128" font-size="19">Positions crossing the two-voxel threshold in agreement with both later revisions</text>
+<rect x="34" y="149" width="1032" height="256" rx="10" fill="#fffefa"/>
+<text x="56" y="180" font-size="16" font-weight="600">Patch</text>
+<text x="322" y="180" font-size="16" fill="#a23923" text-anchor="end" font-weight="600">Lost</text>
+<text x="351" y="180" font-size="16" fill="#08605f" font-weight="600">Recovered</text>
+<path d="M337 160V393" stroke="#bccdc8" stroke-width="1.5"/>
+<text x="78" y="217" text-anchor="middle" font-size="18" font-weight="600">01</text>
+<rect x="337" y="201" width="611.82" height="20" rx="3" fill="#08736f"/><text x="960.82" y="217" font-size="19" fill="#09524f" font-weight="700">+1,871</text>
+<text x="78" y="259" text-anchor="middle" font-size="18" font-weight="600">02</text>
+<rect x="337" y="243" width="69.32" height="20" rx="3" fill="#08736f"/><text x="418.32" y="259" font-size="19" fill="#09524f" font-weight="700">+212</text>
+<text x="78" y="301" text-anchor="middle" font-size="18" font-weight="600">03</text>
+<rect x="244.13" y="285" width="92.87" height="20" rx="3" fill="#b23d24"/><text x="232.13" y="301" text-anchor="end" font-size="19" fill="#a23923" font-weight="700">−284</text><text x="351" y="301" font-size="18" fill="#8f321d">215 severe losses included</text>
+<text x="78" y="343" text-anchor="middle" font-size="18" font-weight="600">04</text>
+<rect x="337" y="327" width="36.62" height="20" rx="3" fill="#08736f"/><text x="385.62" y="343" font-size="19" fill="#09524f" font-weight="700">+112</text>
+<text x="78" y="385" text-anchor="middle" font-size="18" font-weight="600">05</text>
+<text x="351" y="385" font-size="17" fill="#516766">0 clear transitions · 5 previously good positions became unresolved</text>
+<text x="45" y="443" font-size="17" fill="#425d62">Post-hoc measurements. The software could not flag patch 03 as harmful in advance.</text>
+</g></svg>

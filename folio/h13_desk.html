@@ -1,0 +1,201 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PHerc0358 · Surface review</title>
+<style>
+:root{color-scheme:light;--ink:#192f33;--teal:#006758;--muted:#506668;--border:#d5dcd8}
+*{box-sizing:border-box}body{background:#f5f6f3;color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif;margin:0}main,header>div{max-width:1190px;width:94%;margin:auto}
+header{background:#142e33;color:#fcfaf2}header>div,nav,.flex,.pair,.head,footer,section{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header>div{height:55px;letter-spacing:.08em;font-weight:650;font-size:13px}
+h1{font-size:clamp(20px,2.6vw,31px);margin:18px 0 2px;letter-spacing:-.015em;line-height:1.3}
+p{margin:6px 0 14px;color:var(--muted)}button,input,summary{font:inherit;cursor:pointer}button{padding:7px 11px;font-size:14px;border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:7px;font-weight:600}
+button:hover{border-color:#439b8e}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #bf6300;outline-offset:2px}
+#lang{background:none;color:inherit;font-size:13px;padding:4px 12px;border-color:#709098}
+input{accent-color:var(--teal)}input[type=range]{width:min(75%,340px);flex:1}button[aria-pressed="true"]{background:#164644;border-color:#164644;color:white}
+#groups{display:flex;justify-content:flex-start;gap:6px;margin:18px 0 12px}
+#groups b{font:normal 13px/1.5 Consolas,monospace;margin-left:5px}
+i{width:10px;height:10px;display:inline-block;border-radius:100%;background:var(--dot,#aaa);margin-right:6px}
+.box{border:1px solid var(--border);background:white;border-radius:13px;overflow:hidden}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.head{padding:10px 15px;min-height:55px;font-weight:650;font-size:14px}
+.canvas{aspect-ratio:1.26;background:repeating-linear-gradient(-45deg,#172b30,#172b30 3px,#1d3235 3px,#1d3235 6px);position:relative}
+canvas{position:absolute;width:100%;height:100%;display:block;inset:0}
+.small,.foot{font-size:13px;color:var(--muted)}.foot{padding:10px 14px;min-height:53px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mono,code,output{font:600 14px/1.6 Consolas,ui-monospace,monospace;overflow-wrap:anywhere}
+.pair{gap:10px;justify-content:flex-start}.pair label{display:flex;align-items:center;gap:3px;font-weight:500}
+#readout,.message{border-radius:10px;padding:12px 15px;margin:12px 0;background:#e3eeea;font-size:14px}
+#readout code{font-size:15px;margin-right:10px;color:#035449}.message{background:#fff1df;color:#743e13}
+#overview{position:relative;max-height:64vh;aspect-ratio:1.63;background:#142629}#pick{cursor:crosshair}
+details{margin-top:13px;background:white;border:1px solid var(--border);border-radius:10px;padding:12px 15px;font-size:14px}summary{font-weight:600}
+footer{padding:22px 0 30px;color:var(--muted);font-size:12px}.selected{color:#004f41}#focus{display:inline-block;margin-right:8px}
+[hidden]{display:none!important}
+@media(max-width:800px){.panes{grid-template-columns:1fr}.head{min-height:46px}.canvas{aspect-ratio:1.53}#overview{max-height:none;aspect-ratio:1}#groups{margin-top:10px}button{padding:6px 9px}main p{font-size:14px}.foot{min-height:0}}
+@media(max-width:400px){header>div{font-size:11px;letter-spacing:.04em}button{font-size:13px}.head{font-size:13px;padding:8px 10px}#groups{gap:4px}.canvas{aspect-ratio:1.22}}
+</style>
+<header><div><span>PHerc. 0358 &nbsp; / &nbsp; CT &nbsp; · &nbsp; B</span><button id="lang">中文</button></div></header>
+<main>
+<h1 id="title"></h1><p id="lead"></p>
+<div id="picker" hidden>
+ <div class="box"><div class="head"><span data-word="overview"></span><label><input type="checkbox" id="ct" checked><span data-word="pixels"></span></label></div>
+ <div id="overview"><canvas id="pick" aria-label="XY chart index overview"></canvas></div>
+ <div class="foot" id="coverage"></div></div>
+ <section id="readout"><strong id="tip"></strong><code id="mark"></code></section><p class="small" data-word="picknote"></p>
+</div>
+<div id="review" hidden>
+ <nav id="groups"></nav>
+ <div class="panes">
+  <div class="box"><div class="head"><span data-word="chart"></span><div class="pair"><button id="switch"></button><label><input type="checkbox" id="colors" checked><span data-word="edits"></span></label></div></div>
+  <div class="canvas"><canvas id="map" aria-label="Texture and edit map"></canvas></div><div class="foot"><span id="at"></span></div></div>
+  <div class="box"><div class="head"><span>XY</span><div class="pair">
+   <label><input type="checkbox" id="showold" checked><i style="--dot:#f38658"></i><span data-word="old"></span></label>
+   <label><input type="checkbox" id="shownew" checked><i style="--dot:#14b7a5"></i><span data-word="new"></span></label>
+   <label><input type="checkbox" id="zoom">2×</label></div></div>
+  <div class="canvas"><canvas id="xy" aria-label="Original scan"></canvas></div>
+  <div class="foot"><output id="plane"></output><input id="range" type="range" min="0" max="6" value="3" aria-label="Z"></div></div>
+ </div>
+ <div id="callout" class="message"></div>
+ <details><summary data-word="about"></summary><p data-word="how"></p><p data-word="read"></p><p id="extra"></p><code id="finger"></code></details>
+</div>
+<footer><span>Vesuvius Challenge · CT Scans of Herculaneum Papyri<br>The Greek Library Team · Jules Deret, Thibault Wagret, Luc Pommeret</span><span data-word="private"></span></footer>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),p=JSON.parse($("data").textContent);
+const colors={small:"#94aac1",both:"#ffd566",old:"#fc876e",new:"#3cd7b2",neither:"#c692ff",partial:"#cfd3c5"};
+const words={
+ start:["Mark a suspected switch","点一下怀疑串层的位置"],
+ action:["Click a spot to read its chart coordinates. The frame is the default crop, clipped at the boundary.","点击图面获取行列坐标。框线表示默认的处理范围，靠近边缘时会截短。"],
+ overview:["Original chart · one sample per knot","旧稿全图 · 每个结点取样一次"],
+ pixels:["Show CT","叠加原扫"],select:["Click first","等待选点"],mark:["Use this argument with propose","把这段参数交给 propose"],
+ picknote:["Blue-grey is shaded geometry. Brightness in the CT layer is sampled two voxels along the original normal. A visible dot does not imply a complete profile. Missing chart positions can be marked as long as nearby paper exists.","蓝灰底色表示几何起伏，原扫亮度取旧稿法线方向深入两格处。有亮度不代表整条剖面完整。可以点在有纸面环绕的缺口内。"],
+ proposed:["Review a suggested patch","检查这次修补提议"],same:["No edit proposed","本次保留原稿"],
+ choose:["Review representative knots by evidence type. The native cuts and chart share the circled location.","按证据类型查看代表点。横切面与纸面图以同一处为中心。"],
+ chart:["Surface at +2 voxels","纸面下两格"],edits:["Edit map","标改动"],old:["Original","旧线"],new:["Proposed","新线"],
+ before:["Show original","看旧稿"],after:["Show proposal","看提议"],
+ prompt:["Near mark","落点附近"],custom:["Requested","指定位置"],
+ small:["Small move","小幅改动"],both:["Both edges","两边有纹"],oldOnly:["Old only","仅旧侧"],newOnly:["New only","仅新侧"],
+ neither:["Neither","两边都弱"],partial:["Incomplete","缺测"],
+ about:["What the evidence can tell you","这些证据能说明什么"],
+ how:["Select a group to inspect a knot near the center of its largest connected patch. 'Near mark' instead picks the closest move over two voxels, or the nearest original knot after abstention. The circle is in chart space. Native XY is centered between the old and new 3D points, at the nearest integer Z. The line is an intersection of grid triangles, not the exact knot.","分类按钮定位该类最大连片的中心附近。落点附近选择离标记最近的大幅移动，弃权时选最近旧点。白圈是纸面位置。原生切片以两个三维位置的中点为中心，取最近的整数 Z。线来自纸面三角形与切片的交线，不一定穿过结点本身。"],
+ read:["Moves of at most two voxels are untested. For larger moves, an edge requires an upward crossing near the surface on both the central profile and a weighted neighborhood. This uses the same scan, not an independent label. Hatching means missing data. Repropose with --focus ROW COLUMN to inspect another valid knot.","移动不超过两格的点没有复测。较大移动要在中心线与邻域平均两种剖面上都能重见明暗上穿才算有纹。复测仍用同一份扫描，无法确认纸层身份。斜线表示缺测。可加 --focus 行 列 重新提议，检查框内其它有效结点。"],
+ private:["Local review only · preserve the input","仅供本地复核 · 保留原件"]
+};
+let zh=false,which="prompt",original=false,seq=0,pos=null,pickCoord=null;
+const L=(en,cn)=>zh?cn:en,word=id=>words[id][Number(zh)];
+const cache=new Map();
+async function picture(s,low=0,high=255){
+ if(cache.has(s))return cache.get(s);
+ const im=new Image();im.src="data:image/png;base64,"+s;await im.decode();
+ const c=document.createElement("canvas");c.width=im.width;c.height=im.height;
+ const g=c.getContext("2d");g.drawImage(im,0,0);
+ if(low||high!==255){
+  const arr=g.getImageData(0,0,c.width,c.height);
+  for(let j=0;j<arr.data.length;j+=4)arr.data[j]=arr.data[j+1]=arr.data[j+2]=Math.round(255*(arr.data[j]-low)/(high-low));
+  g.putImageData(arr,0,0);
+ }
+ cache.set(s,c);return c;
+}
+function setup(id,w,h,cover=false,zoom=1){
+ const el=$(id),g=el.getContext("2d"),W=el.clientWidth,H=el.clientHeight;
+ el.width=Math.round(2*W);el.height=Math.round(2*H);g.scale(2,2);
+ const s=zoom*(cover?Math.max:Math.min)(W/w,H/h),x=(W-s*w)/2,y=(H-s*h)/2;
+ return {g,x,y,s,W,H,paint:src=>g.drawImage(src,x,y,w*s,h*s)};
+}
+function marker(g,x,y,r){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.lineWidth=4;g.strokeStyle="#07211f";g.stroke();g.lineWidth=1.6;g.strokeStyle="#fffcf9";g.stroke()}
+function buttons(){
+ $("groups").replaceChildren();
+ for(const k of Object.keys(p.visits)){
+  let b=document.createElement("button");b.dataset.name=k;
+  let name=k==="old"||k==="new"?k+"Only":k;
+  if(colors[k]){let dot=document.createElement("i");dot.style.setProperty("--dot",colors[k]);b.append(dot)}
+  b.append(word(name));
+  if(p.groups[k]){const count=document.createElement("b");count.textContent=p.groups[k];b.append(count)}
+  b.setAttribute("aria-pressed",String(which===k));
+  b.onclick=()=>{which=k;$("range").value="3";update()};$("groups").append(b);
+ }
+}
+async function pickChart(id){
+ const [base,ct]=await Promise.all([picture(p.chart),picture(p.ct,55,195)]);
+ if(id!==seq)return;
+ const g0=setup("pick",p.cols,p.rows),{g,x,y,s}=g0;pickCoord=g0;
+ g0.paint(base);g.globalCompositeOperation="source-atop";g.fillStyle="#45779470";g.fillRect(0,0,g0.W,g0.H);g.globalCompositeOperation="source-over";
+ if($("ct").checked)g0.paint(ct);
+ if(pos){
+  const [r,c]=pos,n=p.radius,a=Math.max(0,c-n),b=Math.max(0,r-n);
+  g.strokeStyle="#ffcf44";g.lineWidth=2;g.strokeRect(x+a*s,y+b*s,(Math.min(p.cols,c+n+1)-a)*s,(Math.min(p.rows,r+n+1)-b)*s);
+  marker(g,x+(c+.5)*s,y+(r+.5)*s,5);
+ }
+ $("tip").textContent=word(pos?"mark":"select");$("mark").textContent=pos?"--mark "+pos.join(" "):"";
+ $("coverage").textContent=p.rows+" × "+p.cols+" · "+L("single CT sample at ","取到单个 CT 样点 ")+p.seen+" / "+p.old;
+}
+function chips(){
+ const src=atob(p.heat),c=document.createElement("canvas");c.height=p.box[1]-p.box[0];c.width=p.box[3]-p.box[2];
+ const ctx=c.getContext("2d"),pix=ctx.createImageData(c.width,c.height),pal=Object.values(colors);
+ for(let j=0;j<src.length;j++){
+  let val=src.charCodeAt(j);
+  if(val){
+   const q=parseInt(pal[val-1].substring(1),16);
+   pix.data.set([q>>16,(q>>8)&255,q&255,183],j*4);
+  }
+ }
+ ctx.putImageData(pix,0,0);return c;
+}
+const heat=p.mode==="review"?chips():null;
+async function inspect(id){
+ const item=p.visits[which],frame=item.frames[Number($("range").value)];
+ const [chart,scan]=await Promise.all([picture(original?p.old:p.new,55,195),picture(frame.scan,20,185)]);
+ if(id!==seq)return;
+ const map=setup("map",chart.width,chart.height);
+ map.paint(chart);
+ const [r,c]=item.knot,unit=map.s;
+ if($("colors").checked){
+  map.g.imageSmoothingEnabled=false;
+  map.g.drawImage(heat,map.x-1.5*unit,map.y-1.5*unit,4*unit*heat.width,4*unit*heat.height);
+ }
+ marker(map.g,map.x+(c*4+.5)*unit,map.y+(r*4+.5)*unit,9);
+ const {g,x,y,s,H,W,paint}=setup("xy",p.side,p.side,true,$("zoom").checked?2:1);
+ g.imageSmoothingEnabled=!$("zoom").checked;paint(scan);
+ function stroke(lines,color){
+  g.save();g.globalCompositeOperation="source-atop";g.lineCap="round";g.beginPath();
+  for(let j=0;j<lines.length;j+=4){
+   g.moveTo(x+lines[j]*s/1000,y+lines[j+1]*s/1000);g.lineTo(x+lines[j+2]*s/1000,y+lines[j+3]*s/1000);
+  }
+  g.strokeStyle="#192424b3";g.lineWidth=4;g.stroke();g.strokeStyle=color;g.lineWidth=1.9;g.stroke();g.restore();
+ }
+ if($("showold").checked)stroke(frame.old,"#ff9168");
+ if($("shownew").checked)stroke(frame.new,"#5ff6d0");
+ const length=s*.25/.009362;g.fillStyle="#142c2cb9";g.fillRect(8,H-38,Math.max(76,length+13),32);
+ g.fillStyle="#fff";g.fillRect(14,H-14,length,2);g.font="600 12px Consolas,monospace";g.fillText("0.25 mm",14,H-20);
+ $("plane").textContent="Z "+frame.z;
+ $("at").textContent=L("Showing ","当前 ")+word(original?"old":"new")+" · "+L("knot ","结点 ")+(p.box[0]+r)+", "+(p.box[2]+c)+" · Δ "+item.move+" vox";
+ $("callout").textContent=(!frame.known?L("No CT on this cut. ","这刀没有 CT。 "):"")+
+   (Object.values(p.groups).some(Boolean)?
+    L("A smooth edge can follow the wrong sheet. Check other slices and keep the parent. ","贴着平滑的边也可能走错层。请看相邻切片并保留原件。 ")+
+    (p.missing?L(p.missing+" edits lack the full original profile.",p.missing+" 处改动缺少完整的原始剖面。"):""):
+    L("No accepted move nearby. This does not confirm that the original follows the right sheet.","附近没有提议通过检查，不能据此认定原稿正确。"));
+ $("extra").textContent=L("Chart window and mark","取样范围与落点")+" ["+p.box.join(", ")+"] · ("+p.mark.join(", ")+")";
+ $("finger").textContent="Patch SHA-256 · "+p.fingerprint+"…";
+ $("switch").textContent=word(original?"after":"before");
+}
+async function update(){
+ document.body.dataset.ready="0";const id=++seq;
+ const pick=p.mode==="pick";
+ $("picker").hidden=!pick;$("review").hidden=pick;
+ $("lang").textContent=zh?"English":"中文";document.documentElement.lang=zh?"zh-CN":"en";
+ document.querySelectorAll("[data-word]").forEach(el=>el.textContent=word(el.dataset.word));
+ $("title").textContent=word(pick?"start":Object.values(p.groups).some(Boolean)?"proposed":"same");
+ $("lead").textContent=word(pick?"action":"choose");
+ if(pick)await pickChart(id);else {buttons();await inspect(id)}
+ if(id===seq)document.body.dataset.ready="1";
+}
+$("pick").onclick=ev=>{
+ if(!pickCoord)return;
+ const r=ev.currentTarget.getBoundingClientRect(),{x,y,s}=pickCoord;
+ const i=Math.floor((ev.clientY-r.top-y)/s),j=Math.floor((ev.clientX-r.left-x)/s);
+ if(i>=0&&j>=0&&i<p.rows&&j<p.cols){pos=[i,j];update()}
+};
+$("lang").onclick=()=>{zh=!zh;update()};
+$("switch").onclick=()=>{original=!original;update()};
+$("range").oninput=update;
+for(let k of ["colors","ct","showold","shownew","zoom"])$(k).onchange=update;
+window.addEventListener("resize",update);update();
+</script></html>

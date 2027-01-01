@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Synthetic dome | Review queue</title>
+<style>
+:root{color-scheme:light;--ink:#173b38;--dim:#546965;--border:#d9d8ca;--o:#a14117}
+*{box-sizing:border-box}body{background:#f5f4ec;color:var(--ink);margin:0;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+header,main,footer{width:min(1200px,93%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid var(--border);font-size:13px;letter-spacing:.13em;font-weight:700}
+button,a{font:inherit;color:inherit;background:none;border:1px solid #93a19b;border-radius:8px;padding:6px 12px;cursor:pointer;text-decoration:none}
+button:hover,a:hover,button:focus-visible,a:focus-visible{outline:2px solid #b16228;outline-offset:2px}
+h1{font:600 clamp(28px,3.5vw,44px)/1.3 Georgia,"Songti SC",serif;margin:30px 0 6px}
+p{margin:0 0 10px}section>p,footer,.legend,details{font-size:14px;color:var(--dim)}
+.layout{display:grid;gap:26px;grid-template-columns:minmax(0,1.52fr) minmax(315px,1fr);margin-top:23px;align-items:start}
+#map{position:relative;background:#142926;border-radius:14px;overflow:hidden}
+canvas{display:block;width:100%}.pin{position:absolute;transform:translate(-50%,-50%);background:#ebe8d7;border:2px solid #143432;border-radius:100%;box-shadow:0 0 0 1px #fff9;color:#182a29;font:bold 15px/1 monospace;padding:0;width:34px;height:34px}
+.pin[aria-pressed=true],.primary{background:#ffb36a;color:#2c2119}
+.legend{display:flex;gap:10px 20px;flex-wrap:wrap;margin:10px auto}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+#cards{display:grid;gap:12px}article{border:1px solid var(--border);border-radius:14px;padding:17px;background:#fdfcf6}
+article.active{border-color:#bb6b38;box-shadow:inset 4px 0 #c8723d}
+.tag{font:700 14px/1.3 ui-monospace,monospace;color:var(--o);border:none;padding:5px}
+code{font:13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.big{font-size:20px;font-weight:650;margin:9px 0 5px}.small{font-size:13px;color:var(--dim)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}.actions a{font-weight:650;font-size:14px}
+a.primary{background:#17453f;color:#fff;border-color:#17453f}a[hidden]{display:none}
+#details{border-top:1px solid var(--border);margin-top:22px;padding-top:14px}summary{cursor:pointer}
+footer{margin:28px auto;padding:13px 0;border-top:1px solid var(--border);font-size:12px}
+#note{padding:13px 16px;margin:12px 0;background:#eee7d8;border-radius:10px}
+@media(max-width:780px){.layout{grid-template-columns:1fr;gap:8px}header{padding:12px 0;letter-spacing:.05em}h1{margin-top:20px}.pin{width:27px;height:27px;font-size:13px}}
+</style>
+</head>
+<body>
+<div style="background:#fae7ad;color:#422a09;font:600 13px/1.5 system-ui;text-align:center;padding:7px">SYNTHETIC DEMO &nbsp; / &nbsp; 合成演示 · No scroll data</div><header><span>Core 113 &nbsp;·&nbsp; Synthetic dome &nbsp;/&nbsp; 9.362 μm</span><button id="lang">English</button></header>
+<main>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<div class="layout">
+<section>
+<div id="map"><canvas id="chart"></canvas></div>
+<div class="legend"><span><i style="background:#419993"></i><span id="available"></span></span>
+<span><i style="background:#828c87"></i><span id="rest"></span></span>
+<span><i style="background:#142926"></i><span id="void"></span></span></div>
+<p id="coverage"></p><p id="note"></p>
+<details id="details"><summary id="explain"></summary><p id="method"></p><p id="exposure"></p><code id="hash"></code></details>
+</section>
+<section id="cards"></section>
+</div>
+</main>
+<footer><span>Vesuvius Challenge · CT Scans of Herculaneum Papyri</span>
+<span>Folio · Synthetic dome &nbsp; / &nbsp; <span id="private"></span></span></footer>
+<script>
+"use strict";
+const {info,items,shape,profiles}={"info":{"checks":{"abstain":[],"final":{"clash":[],"defect":[]},"proposed":[8],"removed":{"clash":[],"defect":[]},"votes":{"8":{"distinct":4,"matches":[[[24,137,24,137,80.0,80.0]],[[4,117,24,137,60.0,80.0]],[[24,137,4,117,80.0,60.0]],[[4,117,4,117,60.0,60.0]]]}}},"cols":170,"consensus":true,"count":1,"groups":[{"base":[0,0],"choices":[8],"examined":9,"kept":1,"proposed":9,"wide":[8],"windows":9,"withdrawn":[{"clash":[],"defect":[]},{"clash":[],"defect":[]}]},{"base":[20,0],"choices":[13],"examined":10,"kept":1,"proposed":6,"wide":[13],"windows":12,"withdrawn":[{"clash":[],"defect":[]},{"clash":[],"defect":[]}]},{"base":[0,20],"choices":[29],"examined":10,"kept":1,"proposed":6,"wide":[29],"windows":12,"withdrawn":[{"clash":[],"defect":[]},{"clash":[],"defect":[]}]},{"base":[20,20],"choices":[33],"examined":12,"kept":1,"proposed":4,"wide":[33],"windows":16,"withdrawn":[{"clash":[],"defect":[]},{"clash":[],"defect":[]}]}],"mode":"core","old":3363,"rows":170,"schema":"review-113/1","seen":3363,"source":"575e5e8b754ca087fd7adc592945f81a08429b889c4a7aaef360bd56364d8d99"},"items":[{"box":[24,137,24,137],"edited":1428,"files":{"proposal.json":"899560bb3f9914f25cb0d40c0b35fe6c36fce80265f5d4da81c533bbfe3ad636","review.html":"f8ef294dc56cca68fccb3f7342aa4a45e1b26b9e7eddea478962b8b069f74f5f","slice.html":"185dcc245fc56f4bc34aaa9aa90e9a8ce25d6cdb69c4903814e101a71e159b63"},"focus":[82,82],"groups":{"both":0,"neither":0,"new":1124,"old":0,"partial":0,"small":304},"large":1124,"method":{"center":[80.0,80.0],"focus":"automatic","frame":8,"group_votes":4,"large_before":1116,"mode":"core","moves_before":1428,"origin":0,"origin_votes":4,"phase":3,"policy":"review-113/1","repeated":1052,"seeds":0},"missing":0,"missing_large":0,"number":1}],"profiles":"iVBORw0KGgoAAAANSUhEUgAAAKoAAACqCAQAAACXfxwJAAAA1klEQVR4nO3X0RHCUAgAQbSW9F9RetEqjoy+3QYY7gtmAAAAAAAAAAAAAAAAAAAAAAAAYOa1HeH+7Ge/lrd87447g6gBUQOiBkQNiBoQ9dSo1/o1fUDU+4GH4e+j/hpRA6IGRA2IGhA1IGpA1ICoAVEDogZEDYgaEDUgakDUgKgBUQOiBkQNiBoQNSBqQNSAqAFRA6IGRA2IGhA1IGpA1ICoAVEDogZEDYgaEDUgakDUgKgBUQOiBkQNiBoQNSBqQFQAAAAAAAAAAAAAAAAAAAAAAACYxhdrSgR0TW/scgAAAABJRU5ErkJggg==","shape":"iVBORw0KGgoAAAANSUhEUgAAAKoAAACqCAQAAACXfxwJAAAA1UlEQVR4nO3X0RHCUAgAQbTDVJoStYojo2+3AYb7ghkAAAAAAAAAAAAAAAAAAAAAAACYeW1HuD/72a/lLd+7484gakDUgKgBUQOiBkQ9Neq1fk0fEPV+4GH4+6i/RtSAqAFRA6IGRA2IGhA1IGpA1ICoAVEDogZEDYgaEDUgakDUgKgBUQOiBkQNiBoQNSBqQNSAqAFRA6IGRA2IGhA1IGpA1ICoAVEDogZEDYgaEDUgakDUgKgBUQOiBkQNiBoQFQAAAAAAAAAAAAAAAAAAAAAAAKbxBZLXBHRxXhQBAAAAAElFTkSuQmCC"};
+const $=id=>document.getElementById(id),say=(id,str)=>{$(id).textContent=str},num=n=>n.toLocaleString("en-US"),nn=n=>String(n).padStart(2,"0");
+let zh=navigator.language.toLowerCase().startsWith("zh"),selected=0;
+function tr(a,b){return zh?a:b}
+function element(name,cls,parent,label){
+ const el=document.createElement(name);el.className=cls;parent.append(el);if(label!==undefined)el.textContent=label;return el
+}
+function image64(data){let obj=new Image();obj.src="data:image/png;base64,"+data;return obj}
+const imgs=[shape,profiles].map(image64);
+async function start(){
+ await Promise.all(imgs.map(i=>i.decode()));
+ const scene=$("chart");scene.width=info.cols;scene.height=info.rows;
+ const ctx=scene.getContext("2d",{willReadFrequently:true});
+ const buffers=imgs.map(img=>{ctx.clearRect(0,0,scene.width,scene.height);ctx.drawImage(img,0,0);return ctx.getImageData(0,0,scene.width,scene.height)});
+ let plane=buffers[0],a=plane.data,b=buffers[1].data;
+ for(let k=0;k<a.length;k+=4){
+  const v=a[k];if(!a[k+3])continue;
+  if(b[k+3]){a[k]=18+.42*v;a[k+1]=119+.69*v;a[k+2]=109+.7*v}
+  else{a[k]=45+.41*v;a[k+1]=55+.43*v;a[k+2]=51+.42*v}
+ }
+ function show(i,scroll=false){
+  selected=i;ctx.putImageData(plane,0,0);
+  items.forEach(({box},j)=>{
+   const [y,h,x,w]=box;
+   ctx.strokeStyle=i===j?"#ffb36a":"#fff9de";ctx.lineWidth=Math.max(1.5,scene.width/260);
+   ctx.strokeRect(x,y,w-x,h-y);
+   $("pin"+j).setAttribute("aria-pressed",String(i===j));$("item"+j).classList.toggle("active",i===j)
+  });
+  if(scroll&&innerWidth<=780)$("item"+i).scrollIntoView({block:"nearest"})
+ }
+ function draw(){
+  document.documentElement.lang=tr("zh","en");say("lang",tr("English","中文"));
+  say("title",tr(info.count?"找到了 "+info.count+" 处值得回看":"这次没有提议",info.count===1?"1 site to review":info.count?info.count+" sites to review":"No proposal on this pass"));
+  say("intro",tr("号码由程序自动标出。点开逐处核对，原稿仍保持原样。","Folio searches without a location hint. Inspect each proposal before deciding. The original chart is unchanged."));
+  say("available",tr("完整剖面","Full profiles"));say("rest",tr("原稿，剖面不足","Incomplete profile"));say("void",tr("无原稿","No chart"));
+  let pct=(info.seen*100/info.old).toFixed(1)+"%";
+  say("coverage",tr("原稿共 "+num(info.old)+" 个结点，其中 "+num(info.seen)+" 个能看全前后 49 个采样点，占 "+pct+"。图是网格的行列位置，明暗表示朝向。","Full 49-sample profiles at "+num(info.seen)+" of "+num(info.old)+" existing knots ("+pct+"). This is a chart index map shaded by orientation."));
+  say("note",tr("就算几次都沿着同一条纹路走，也可能走错纸层。没有标记的地方仍可能出错。","Several passes can follow the same wrong sheet. Unmarked regions may still contain errors."));
+  say("explain",tr("这些位置怎么选出来的？","How did it find these sites?"));
+  say("method",tr("先在小框换起点追线，再扩大到最多 113 × 113 格，边界处会裁短。至少三组有不同的框或起点，在局部同意，才向深处复查追线中断的位置。"+(info.mode==="core"?"只保留最大内核周边。":"撤回窄口后部分小支上的改动。")+"不填原稿空洞。票数只描述收边前的整框。","Expand a nominated crop to at most 113 × 113, clipped at chart edges. Three groups with distinct crops or starts must agree locally before deeper tracing. "+(info.mode==="core"?"Keep only the largest core and its surroundings. ":"Retract parts of smaller branches. ")+"Chart holes remain untouched. Votes do not certify final points."));
+  say("exposure",tr("每组有四种切法。实际检查的窗口数为 ","Four tilings per group. Windows examined per group ")+info.groups.map(g=>g.examined).join(" / ")+tr("。重复观察使用同一次扫描。"," on the same scan."));
+  say("hash","SHA-256   "+info.source);
+  say("private",tr("仅合成数据","Synthetic data only"));
+  $("cards").replaceChildren();document.querySelectorAll(".pin").forEach(p=>p.remove());
+  if(!items.length)element("article","",$("cards"),tr("保留原稿。可先确认扫描覆盖范围，再决定是否手动检查。","Keep the source as it stands. Check coverage before reviewing the surface manually."));
+  items.forEach((a,i)=>{
+   const [y,h,x,w]=a.box,n=nn(a.number),box=element("article","",$("cards"));box.id="item"+i;
+   const pin=element("button","pin",$("map"),n);pin.id="pin"+i;
+   pin.style.left=(Math.min(.94,Math.max(.06,(w+x)/2/info.cols))*100)+"%";
+   pin.style.top=(Math.min(.94,Math.max(.06,(h+y)/2/info.rows))*100)+"%";
+   pin.setAttribute("aria-label",tr("查看位置 ","Inspect site ")+n);pin.onclick=()=>show(i,true);
+   const head=element("div","row",box);
+   const jump=element("button","tag",head,tr("定位 ","Locate ")+n);
+   jump.onclick=()=>{show(i);if(innerWidth<=780)$("map").scrollIntoView({block:"nearest"})};
+   element("code","small",head,tr("行 ","r ")+y+"–"+(h-1)+tr("　列 ","  c ")+x+"–"+(w-1));
+   element("div","big",box,tr("拟改 "+num(a.edited)+" 点",num(a.edited)+" proposed edits"));
+   element("p","",box,tr(num(a.large)+" 点移动超过 2 格。较大框入选时有 "+num(a.method.origin_votes)+" 组局部吻合。",num(a.large)+" move over 2 voxels. "+num(a.method.origin_votes)+" groups agreed locally before final adjustments."));
+   const g=a.groups;
+   element("div","small",box,tr("大幅改动中，"+num(g.both)+" 点两边都有纹，"+num(g.old)+" 点只在原位有纹。共 "+num(a.missing)+" 个改动缺完整原剖面。","Among large moves, "+num(g.both)+" have edges at both locations, "+num(g.old)+" only at the old location. "+num(a.missing)+" edits lack a full input profile."));
+   let actions=element("div","actions",box);
+   if(a.files["slice.html"])element("a","primary",actions,tr("切开原始 CT","Slice the CT")).href=n+"/slice.html";
+   element("a","",actions,tr("检查改动","Inspect edits")).href=n+"/review.html";
+  });
+  show(selected)
+ }
+ $("lang").onclick=()=>{zh=!zh;draw()};draw()
+}
+start();
+</script>
+</body></html>
