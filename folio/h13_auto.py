@@ -33,12 +33,12 @@ def validate_level(volume,selected):
                 roster=io.sha(io.ascii_json(sorted(volume.entries))))
 
 
-def find(xyz,volume,consensus=False,progress=None):
+def find(xyz,volume,consensus=False,progress=None,*,profiles=None,screening=None):
     x,valid=ex.grid(xyz)
     reader=lru_cache(maxsize=56)(volume)
     keys=volume.entries
-    seen=sweep.visible(x,valid,keys,reader)
-    require(volume.digests,"scan does not intersect this chart")
+    seen=sweep.visible(x,valid,keys,reader,profiles=profiles)
+    require(volume.digests,"no CT sampled; check chart neighbors and CT overlap before review")
     entries=[]
     log=[]
     groups=[]
@@ -57,6 +57,9 @@ def find(xyz,volume,consensus=False,progress=None):
     require(len(selected)<=LIMIT,"too many reviews for a single run")
     # The automatic cropped-window marker is independent of the review focus.
     targets=[(b,t,entries[b][t.frame]) for b,t in selected]
+    if screening is not None:
+        rows=[r for group in entries for r in group]
+        screening.update(sweep.screening(rows,log,valid,seen,len(targets)))
     reader.cache_clear()
     return x,valid,seen,log,targets
 
@@ -120,17 +123,40 @@ def review_html(report):
     return text.encode("utf8")
 
 
+def manual_preview(info,profiles):
+    """Stack read-only row profiles in a private PNG. Never add a queue item."""
+    stats=info["screening"]
+    stats["preview_limit"]=sweep.PREVIEW_SIDE
+    if info["count"]:
+        reason="has_proposals"
+    elif max(info["rows"],info["cols"])>sweep.PREVIEW_SIDE:
+        reason="large_chart"
+    elif profiles is None:
+        reason="not_requested"
+    elif not np.isfinite(profiles).any():
+        reason="no_samples"
+    else:
+        reason=None
+    stats.update(manual_profiles=reason is None,preview_unavailable=reason)
+    if reason is None:
+        return desk.panel(profiles.transpose(0,2,1).reshape(-1,info["cols"]))
+    return None
+
+
 def scan(source,level,dest,selection=None,consensus=False,sections=False,progress=None):
     target=io.new(dest,[source,level])
     raw,xyz=io.planes(source)
     identity=io.identity(raw,xyz)
     volume=io.Level(level,selection)
-    x,v,seen,log,targets=find(xyz,volume,consensus,progress)
+    profiles=sweep.profile_buffer(xyz.shape[:2],sections)
+    screening={}
+    x,v,seen,log,targets=find(xyz,volume,consensus,progress,profiles=profiles,screening=screening)
     # Map shows shape shading plus exact 49-point original profile availability.
     normal=sweep.h.normals(x,v)
     shape=np.where(v,106.+69.*np.nan_to_num(normal[:,:,2]),np.nan)
     info=dict(schema=VERSION,source=identity,consensus=consensus,groups=log,rows=len(v),cols=v.shape[1],
-              old=int(v.sum()),seen=int(seen.sum()),count=len(targets))
+              old=int(v.sum()),seen=int(seen.sum()),count=len(targets),screening=screening)
+    manual=manual_preview(info,profiles)
     p_all=[proposal(raw,xyz,x,seen,volume,b,t,row) for b,t,row in targets]
     queue=[]
     target.mkdir()
@@ -153,7 +179,7 @@ def scan(source,level,dest,selection=None,consensus=False,sections=False,progres
     require(io.identity(*io.planes(source))==identity,"changed source chart")
     template=io.read(desk.CODE/"h13_auto.html",90_000)
     payload=io.ascii_json(dict(info=info,items=queue,shape=desk.panel(shape),
-                               profiles=desk.panel(np.where(seen,220,np.nan))))
+                               profiles=desk.panel(np.where(seen,220,np.nan)),manual=manual))
     require(b"<" not in payload and template.count(b"@@DATA@@")==1,"index payload")
     index=save(target/PAGE,template.replace(b"@@DATA@@",payload))
     manifest=io.ascii_json(dict(info=info,items=queue,scan=state,index=index))
@@ -251,7 +277,7 @@ def main(argv=None):
     p.add_argument("queue",type=Path,help="new directory, open index.html when the command succeeds")
     p.add_argument("--selection",type=Path,help="optional JSON map of z/y/x chunk keys to SHA-256")
     p.add_argument("--consensus",action="store_true",help="experimental three-of-four origin agreement")
-    p.add_argument("--sections",action="store_true",help="also embed cropped original CT in private pages")
+    p.add_argument("--sections",action="store_true",help="embed CT locally, including read-only profiles for small empty queues")
     for action in ("apply","undo"):
         p=sub.add_parser(action,help="write a new surface after verification")
         p.add_argument("surface",type=Path)

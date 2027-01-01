@@ -12,6 +12,8 @@ Download the repository ZIP, extract it, and **open [demo/index.html](demo/index
 2. Open **Inspect edits** from the queue. Check the boundary as well as the largest move. The pages display a proposal. Saving a chart requires a separate command.
 3. To try the entire edit and undo cycle, run the check below. The demo contains a generated dome and a missing knot. All the scan samples in the demo are artificial.
 
+**An empty queue can mean no check ran.** Open [the small synthetic chart](demo/small.html) locally. All 169 profiles are present, but a single window needs at least 179. Try the row and column controls to inspect the CT without applying an edit. [Read the screening results](GUIDE.md#what-a-zero-count-means) before interpreting a zero count. This update changes reporting and read-only inspection. The historical measurements below refer to the original release.
+
 ## What happened on a real scroll?
 
 On a historical PHerc. 0358 Site B surface, Folio located **three proposals** from the older chart and a local CT subset. On 31,456 comparable positions, the core option brought 2,322 positions within two voxels of the next revision and moved 11 out of tolerance. The strongest local comparison recovered more positions and also lost more. The largest bend contributed 87% of the core net gain.

@@ -10,6 +10,29 @@ Start in the `folio` directory with the [README prerequisites](README.md#run-the
 - Use trusted local directories without links. Choose a fresh output directory whose parent exists, outside both inputs. Never work in a directory that another process is writing. If a run fails, retain the original, investigate and use a new destination.
 - The prototype is CPU-only. A complete scan can take tens of minutes. The optional slice viewers can add many megabytes of private data. The program does not transfer data or require an account.
 
+## What a zero count means
+
+A scan can finish without ever checking a window. Read the banner at the top of `index.html` before interpreting the map. A full CT profile means all 49 samples along the source normal were available. Even 100% profile availability can yield **zero windows examined**.
+
+| Result | What to do |
+| --- | --- |
+| No windows examined | Check the grid size, holes, neighboring knots and CT coverage. Retry with more surrounding surface from the same original chart if available. Never pad or duplicate coordinates to reach a threshold. |
+| Initial checks ran but the profiles are fragmented or the windows cannot cross-check | Inspect manually. More passes over the identical crop cannot supply the missing evidence. |
+| Windows examined with no proposal | Some candidates may have been withheld. Errors can remain. |
+| Sites to review | Inspect each proposal and keep the original until you have chosen specific edits. |
+
+For an empty queue on a chart up to 113 × 113 knots, add `--sections` and choose a fresh output folder to inspect available CT samples. Click the map or use the slider, switch between rows and columns and toggle the original grid line. Indices start at zero. The vertical axis follows each knot's normal from −24 to +24 voxels. Gray values are interpolated and rounded for display. Teal hatching marks missing samples. These read-only profiles cannot establish sheet identity. Keep the resulting HTML private.
+
+### For integrations
+
+Successful scans include `screening` in the JSON printed to stdout and `info.screening` in `manifest.json`. Use `status` and `reason` together. A failed command or missing manifest means the result is unavailable. In an older queue without these fields, treat the diagnosis as unknown. A zero exit code only indicates a completed command.
+
+- `not_examined` reports `narrow_grid`, `too_few_knots` or `incomplete_profiles`. One initial window needs at least 4 rows, 4 columns and 179 existing knots with full profiles.
+- `no_proposal` reports `fragmented_profiles`, `too_few_views`, `withheld` or `no_candidate`. The first two prove a shortfall in the current input. The others do not rule out additional limitations. A starting patch needs 179 connected profiles, counting diagonal neighbors. Each supporting group needs at least 90 knots shared with different windows. Folio needs three groups with distinct crop and start pairs. `view_upper_bound` is a ceiling based on overlap and window geometry. It never guarantees that enough groups will agree.
+- `review` identifies a nonempty queue. Require human selection before applying any edit.
+
+`examined_windows` counts initial passes including repeats. `examined_profiles` counts distinct complete source profiles covered by those windows. Neither quantity measures correctness. `manual_profiles` indicates a read-only preview in the index. No preview pixels are included in the manifest or terminal output. Scans without `--sections` omit this preview.
+
 ## Review, then write a copy
 
 ```sh

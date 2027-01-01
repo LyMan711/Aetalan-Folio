@@ -50,14 +50,16 @@ def witnesses(groups):
     return 1+count(1,set(groups[0]))
 
 
+def view_key(rec):
+    return tuple(rec["roi"]+list(rec["mark"]))
+
+
 def separate(x,picked,history,keys,read,seen):
     distinct=[]
     votes={}
     for p in picked:
         own=history["votes"][str(p.frame)]["group"]
-        def identity(rec):
-            return tuple(rec["roi"]+list(rec["mark"]))
-        groups=[{identity(history["rows"][p.frame]["expanded"]["record"])}]
+        groups=[{view_key(history["rows"][p.frame]["expanded"]["record"])}]
         for i,group in enumerate(history["groups"]):
             if i==own:
                 continue
@@ -68,12 +70,12 @@ def separate(x,picked,history,keys,read,seen):
                     continue
                 q,_=wide.infer(x,n,row,keys,read,seen)
                 if q and len(wide.a.compatible(p,q))>=90:
-                    matches.add(identity(row))
+                    matches.add(view_key(row))
             groups.append(matches)
         require(sum(bool(g) for g in groups)==p.votes,"whole-window vote changed")
         count=witnesses(groups)
         votes[str(p.frame)]=dict(distinct=count,matches=[sorted(g) for g in groups])
-        if count>=3:
+        if count>=wide.a.MIN_GROUPS:
             distinct.append(p)
     return distinct,votes
 
@@ -199,10 +201,10 @@ def planes_page(source,volume,p,paths,read):
     return html
 
 
-def page(info,items,x,v,seen):
+def page(info,items,x,v,seen,manual=None):
     shape=np.where(v,106.+69.*np.nan_to_num(h.normals(x,v)[:,:,2]),np.nan)
     data=io.ascii_json(dict(info=info,items=items,shape=desk.panel(shape),
-                        profiles=desk.panel(np.where(seen,220,np.nan))))
+                        profiles=desk.panel(np.where(seen,220,np.nan)),manual=manual))
     html=io.read(desk.CODE/"h13_auto.html",90_000).decode("utf8")
     replacements={
       'say("method",':'''  say("method",tr("先在小框换起点追线，再扩大到最多 113 × 113 格，边界处会裁短。至少三组有不同的框或起点，在局部同意，才向深处复查追线中断的位置。"+(info.mode==="core"?"只保留最大内核周边。":"撤回窄口后部分小支上的改动。")+"不填原稿空洞。票数只描述收边前的整框。","Expand a nominated crop to at most 113 × 113, clipped at chart edges. Three groups with distinct crops or starts must agree locally before deeper tracing. "+(info.mode==="core"?"Keep only the largest core and its surroundings. ":"Retract parts of smaller branches. ")+"Chart holes remain untouched. Votes do not certify final points."));''',
@@ -248,8 +250,9 @@ def scan(source,level,destination,selection=None,core=False,sections=False,progr
     volume=io.Level(level,selection)
     keys=tuple(sorted(volume.entries))
     read=lru_cache(maxsize=56)(volume)
-    seen=wide.a.visible(x,v,keys,read)
-    require(volume.digests,"no scan input")
+    profiles=wide.a.profile_buffer(v.shape,sections)
+    seen=wide.a.visible(x,v,keys,read,profiles=profiles)
+    require(volume.digests,"no CT sampled; check chart neighbors and CT overlap before review")
     searcher=quick.sweep if rapid else wide.sweep
     picked,log=searcher(x,v,seen,keys,read,0,progress)
     nonrepeat,counts=separate(x,picked,log,keys,read,seen)
@@ -262,6 +265,9 @@ def scan(source,level,destination,selection=None,core=False,sections=False,progr
               old=int(v.sum()),seen=int(seen.sum()),count=len(final),
               checks=dict(proposed=[p.frame for p in picked],removed=log["removed"],final=dropped,
                           votes=counts,abstain=[p.frame for p in picked if p.frame not in notes]))
+    info["screening"]=wide.a.screening(log["rows"],log["groups"],v,seen,len(final),
+                                       view_key=lambda r:view_key(wide.broaden(x,r)))
+    manual=auto.manual_preview(info,profiles)
     root.mkdir()
     items=[]
     for n,patch in enumerate(final,1):
@@ -283,7 +289,7 @@ def scan(source,level,destination,selection=None,core=False,sections=False,progr
     read.cache_clear()
     state=auto.validate_level(volume,selection)
     require(io.identity(*io.planes(source))==identity,"changed source")
-    index=auto.save(root/auto.PAGE,fixture_page(identity,volume,page(info,items,x,v,seen)))
+    index=auto.save(root/auto.PAGE,fixture_page(identity,volume,page(info,items,x,v,seen,manual)))
     manifest=io.ascii_json(dict(info=info,items=items,scan=state,index=index))
     require(len(manifest)<=16_000_000,"manifest")
     auto.save(root/auto.MANIFEST,manifest)
@@ -397,7 +403,7 @@ def main(argv=None):
     scanner.add_argument("queue",type=Path)
     scanner.add_argument("--selection",type=Path,help="optional map of z/y/x keys to SHA-256")
     scanner.add_argument("--core",action="store_true",help="only use the largest surviving core")
-    scanner.add_argument("--sections",action="store_true",help="embed native CT around each candidate locally")
+    scanner.add_argument("--sections",action="store_true",help="embed CT locally, including read-only profiles for small empty queues")
     scanner.add_argument("--rapid",action="store_true",help="cache ordinary CT profiles in memory")
     for name in ("apply","undo"):
         cli=actions.add_parser(name,help="save into a new directory")

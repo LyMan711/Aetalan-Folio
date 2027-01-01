@@ -18,7 +18,7 @@ canvas{display:block;width:100%}.pin{position:absolute;transform:translate(-50%,
 .pin[aria-pressed=true],.primary{background:#ffb36a;color:#2c2119}
 .legend{display:flex;gap:10px 20px;flex-wrap:wrap;margin:10px auto}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
-#cards{display:grid;gap:12px}article{border:1px solid var(--border);border-radius:14px;padding:17px;background:#fdfcf6}
+#cards{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}article{border:1px solid var(--border);border-radius:14px;padding:17px;background:#fdfcf6}
 article.active{border-color:#bb6b38;box-shadow:inset 4px 0 #c8723d}
 .tag{font:700 14px/1.3 ui-monospace,monospace;color:var(--o);border:none;padding:5px}
 code{font:13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
@@ -28,7 +28,27 @@ a.primary{background:#17453f;color:#fff;border-color:#17453f}a[hidden]{display:n
 #details{border-top:1px solid var(--border);margin-top:22px;padding-top:14px}summary{cursor:pointer}
 footer{margin:28px auto;padding:13px 0;border-top:1px solid var(--border);font-size:12px}
 #note{padding:13px 16px;margin:12px 0;background:#eee7d8;border-radius:10px}
-@media(max-width:780px){.layout{grid-template-columns:1fr;gap:8px}header{padding:12px 0;letter-spacing:.05em}h1{margin-top:20px}.pin{width:27px;height:27px;font-size:13px}}
+#scope{border-left:4px solid #398278;padding:11px 16px;background:#e5eee7;border-radius:0 9px 9px 0}
+#scope.caution{border-color:#ae501f;color:#6d3218;background:#faecd8}
+#scope p{margin:3px 0 0}
+.manual .layout{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+.manual #chart{max-height:440px;image-rendering:pixelated}
+.manual #map{cursor:crosshair}
+.manual #map:before,.manual #map:after{content:"";position:absolute;pointer-events:none}
+.manual #map:before{left:var(--x);top:var(--y);width:var(--w);height:var(--h);background:#ffb36a66;box-shadow:inset 0 0 0 2px #ffb36a}
+.manual #map:after{inset:0;background-image:linear-gradient(#173b383d 1px,transparent 1px),linear-gradient(90deg,#173b383d 1px,transparent 1px);background-size:var(--step-x) var(--step-y)}
+#selection{display:none}.manual #selection{display:inline}
+.manual .big{margin-top:0}
+.axis{display:flex;gap:6px}
+.axis [aria-pressed=true]{background:#17453f;color:white;border-color:#17453f}
+.track{display:flex;gap:12px;align-items:center;margin:14px 0}
+.track input{min-width:0;flex:1;accent-color:#195d54;cursor:pointer}
+.track output{font:600 14px ui-monospace,monospace}
+.strip{position:relative;margin:10px 0 12px 42px}
+.strip canvas{height:clamp(150px,21vw,245px);image-rendering:pixelated;background:repeating-linear-gradient(-45deg,#0a3639 0 5px,#227273 5px 8px)}
+.strip span{position:absolute;right:calc(100% + 9px);transform:translateY(-50%);font:12px ui-monospace,monospace}
+.strip.center:after{content:"";position:absolute;top:50%;left:0;right:0;border-top:2px dashed #ffbf73;filter:drop-shadow(0 1px 1px #321)}
+@media(max-width:780px){.layout,.manual .layout{grid-template-columns:minmax(0,1fr);gap:8px}.manual #chart{max-height:225px}header{padding:12px 0;letter-spacing:.05em}h1{margin-top:20px}.pin{width:27px;height:27px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -36,12 +56,15 @@ footer{margin:28px auto;padding:13px 0;border-top:1px solid var(--border);font-s
 <main>
 <h1 id="title"></h1>
 <p id="intro"></p>
+<div id="scope" role="status">Loading review… / 正在加载检查记录…</div>
+<noscript>Enable JavaScript to read the result. / 请启用 JavaScript 才能查看结果。</noscript>
 <div class="layout">
 <section>
 <div id="map"><canvas id="chart"></canvas></div>
 <div class="legend"><span><i style="background:#419993"></i><span id="available"></span></span>
 <span><i style="background:#828c87"></i><span id="rest"></span></span>
-<span><i style="background:#142926"></i><span id="void"></span></span></div>
+<span><i style="background:#142926"></i><span id="void"></span></span>
+<span id="selection"><i style="background:#ffb36a"></i><span id="guide"></span></span></div>
 <p id="coverage"></p><p id="note"></p>
 <details id="details"><summary id="explain"></summary><p id="method"></p><p id="exposure"></p><code id="hash"></code></details>
 </section>
@@ -52,7 +75,8 @@ footer{margin:28px auto;padding:13px 0;border-top:1px solid var(--border);font-s
 <span>Folio · Synthetic dome &nbsp; / &nbsp; <span id="private"></span></span></footer>
 <script>
 "use strict";
-const {info,items,shape,profiles}={"info":{"checks":{"abstain":[],"final":{"clash":[],"defect":[]},"proposed":[8],"removed":{"clash":[],"defect":[]},"votes":{"8":{"distinct":4,"matches":[[[24,137,24,137,80.0,80.0]],[[4,117,24,137,60.0,80.0]],[[24,137,4,117,80.0,60.0]],[[4,117,4,117,60.0,60.0]]]}}},"cols":170,"consensus":true,"count":1,"groups":[{"base":[0,0],"choices":[8],"examined":9,"kept":1,"proposed":9,"wide":[8],"windows":9,"withdrawn":[{"clash":[],"defect":[]},{"clash":[],"defect":[]}]},{"base":[20,0],"choices":[13],"examined":10,"kept":1,"proposed":6,"wide":[13],"windows":12,"withdrawn":[{"clash":[],"defect":[]},{"clash":[],"defect":[]}]},{"base":[0,20],"choices":[29],"examined":10,"kept":1,"proposed":6,"wide":[29],"windows":12,"withdrawn":[{"clash":[],"defect":[]},{"clash":[],"defect":[]}]},{"base":[20,20],"choices":[33],"examined":12,"kept":1,"proposed":4,"wide":[33],"windows":16,"withdrawn":[{"clash":[],"defect":[]},{"clash":[],"defect":[]}]}],"mode":"core","old":3363,"rows":170,"schema":"review-113/1","seen":3363,"source":"575e5e8b754ca087fd7adc592945f81a08429b889c4a7aaef360bd56364d8d99"},"items":[{"box":[24,137,24,137],"edited":1428,"files":{"proposal.json":"899560bb3f9914f25cb0d40c0b35fe6c36fce80265f5d4da81c533bbfe3ad636","review.html":"f8ef294dc56cca68fccb3f7342aa4a45e1b26b9e7eddea478962b8b069f74f5f","slice.html":"185dcc245fc56f4bc34aaa9aa90e9a8ce25d6cdb69c4903814e101a71e159b63"},"focus":[82,82],"groups":{"both":0,"neither":0,"new":1124,"old":0,"partial":0,"small":304},"large":1124,"method":{"center":[80.0,80.0],"focus":"automatic","frame":8,"group_votes":4,"large_before":1116,"mode":"core","moves_before":1428,"origin":0,"origin_votes":4,"phase":3,"policy":"review-113/1","repeated":1052,"seeds":0},"missing":0,"missing_large":0,"number":1}],"profiles":"iVBORw0KGgoAAAANSUhEUgAAAKoAAACqCAQAAACXfxwJAAAA1klEQVR4nO3X0RHCUAgAQbSW9F9RetEqjoy+3QYY7gtmAAAAAAAAAAAAAAAAAAAAAAAAYOa1HeH+7Ge/lrd87447g6gBUQOiBkQNiBoQ9dSo1/o1fUDU+4GH4e+j/hpRA6IGRA2IGhA1IGpA1ICoAVEDogZEDYgaEDUgakDUgKgBUQOiBkQNiBoQNSBqQNSAqAFRA6IGRA2IGhA1IGpA1ICoAVEDogZEDYgaEDUgakDUgKgBUQOiBkQNiBoQNSBqQFQAAAAAAAAAAAAAAAAAAAAAAACYxhdrSgR0TW/scgAAAABJRU5ErkJggg==","shape":"iVBORw0KGgoAAAANSUhEUgAAAKoAAACqCAQAAACXfxwJAAAA1UlEQVR4nO3X0RHCUAgAQbTDVJoStYojo2+3AYb7ghkAAAAAAAAAAAAAAAAAAAAAAACYeW1HuD/72a/lLd+7484gakDUgKgBUQOiBkQ9Neq1fk0fEPV+4GH4+6i/RtSAqAFRA6IGRA2IGhA1IGpA1ICoAVEDogZEDYgaEDUgakDUgKgBUQOiBkQNiBoQNSBqQNSAqAFRA6IGRA2IGhA1IGpA1ICoAVEDogZEDYgaEDUgakDUgKgBUQOiBkQNiBoQFQAAAAAAAAAAAAAAAAAAAAAAAKbxBZLXBHRxXhQBAAAAAElFTkSuQmCC"};
+const {info,items,shape,profiles,manual}={"info":{"checks":{"abstain":[],"final":{"clash":[],"defect":[]},"proposed":[8],"removed":{"clash":[],"defect":[]},"votes":{"8":{"distinct":4,"matches":[[[24,137,24,137,80.0,80.0]],[[4,117,24,137,60.0,80.0]],[[24,137,4,117,80.0,60.0]],[[4,117,4,117,60.0,60.0]]]}}},"cols":170,"consensus":true,"count":1,"groups":[{"base":[0,0],"choices":[8],"examined":9,"kept":1,"proposed":9,"wide":[8],"windows":9,"withdrawn":[{"clash":[],"defect":[]},{"clash":[],"defect":[]}]},{"base":[20,0],"choices":[13],"examined":10,"kept":1,"proposed":6,"wide":[13],"windows":12,"withdrawn":[{"clash":[],"defect":[]},{"clash":[],"defect":[]}]},{"base":[0,20],"choices":[29],"examined":10,"kept":1,"proposed":6,"wide":[29],"windows":12,"withdrawn":[{"clash":[],"defect":[]},{"clash":[],"defect":[]}]},{"base":[20,20],"choices":[33],"examined":12,"kept":1,"proposed":4,"wide":[33],"windows":16,"withdrawn":[{"clash":[],"defect":[]},{"clash":[],"defect":[]}]}],"mode":"core","old":3363,"rows":170,"schema":"review-113/1","screening":{"examined_profiles":3363,"examined_windows":41,"fragment_limit":null,"manual_profiles":false,"max_window_knots":3363,"max_window_profiles":3363,"min_profiles":179,"min_repeat":90,"min_side":4,"min_views":3,"preview_limit":113,"preview_unavailable":"has_proposals","reason":null,"status":"review","view_upper_bound":4},"seen":3363,"source":"575e5e8b754ca087fd7adc592945f81a08429b889c4a7aaef360bd56364d8d99"},"items":[{"box":[24,137,24,137],"edited":1428,"files":{"proposal.json":"899560bb3f9914f25cb0d40c0b35fe6c36fce80265f5d4da81c533bbfe3ad636","review.html":"f8ef294dc56cca68fccb3f7342aa4a45e1b26b9e7eddea478962b8b069f74f5f","slice.html":"185dcc245fc56f4bc34aaa9aa90e9a8ce25d6cdb69c4903814e101a71e159b63"},"focus":[82,82],"groups":{"both":0,"neither":0,"new":1124,"old":0,"partial":0,"small":304},"large":1124,"method":{"center":[80.0,80.0],"focus":"automatic","frame":8,"group_votes":4,"large_before":1116,"mode":"core","moves_before":1428,"origin":0,"origin_votes":4,"phase":3,"policy":"review-113/1","repeated":1052,"seeds":0},"missing":0,"missing_large":0,"number":1}],"manual":null,"profiles":"iVBORw0KGgoAAAANSUhEUgAAAKoAAACqCAQAAACXfxwJAAAA1klEQVR4nO3X0RHCUAgAQbSW9F9RetEqjoy+3QYY7gtmAAAAAAAAAAAAAAAAAAAAAAAAYOa1HeH+7Ge/lrd87447g6gBUQOiBkQNiBoQ9dSo1/o1fUDU+4GH4e+j/hpRA6IGRA2IGhA1IGpA1ICoAVEDogZEDYgaEDUgakDUgKgBUQOiBkQNiBoQNSBqQNSAqAFRA6IGRA2IGhA1IGpA1ICoAVEDogZEDYgaEDUgakDUgKgBUQOiBkQNiBoQNSBqQFQAAAAAAAAAAAAAAAAAAAAAAACYxhdrSgR0TW/scgAAAABJRU5ErkJggg==","shape":"iVBORw0KGgoAAAANSUhEUgAAAKoAAACqCAQAAACXfxwJAAAA1UlEQVR4nO3X0RHCUAgAQbTDVJoStYojo2+3AYb7ghkAAAAAAAAAAAAAAAAAAAAAAACYeW1HuD/72a/lLd+7484gakDUgKgBUQOiBkQ9Neq1fk0fEPV+4GH4+6i/RtSAqAFRA6IGRA2IGhA1IGpA1ICoAVEDogZEDYgaEDUgakDUgKgBUQOiBkQNiBoQNSBqQNSAqAFRA6IGRA2IGhA1IGpA1ICoAVEDogZEDYgaEDUgakDUgKgBUQOiBkQNiBoQFQAAAAAAAAAAAAAAAAAAAAAAAKbxBZLXBHRxXhQBAAAAAElFTkSuQmCC"};
+const stats=info.screening;
 const $=id=>document.getElementById(id),say=(id,str)=>{$(id).textContent=str},num=n=>n.toLocaleString("en-US"),nn=n=>String(n).padStart(2,"0");
 let zh=navigator.language.toLowerCase().startsWith("zh"),selected=0;
 function tr(a,b){return zh?a:b}
@@ -60,8 +84,51 @@ function element(name,cls,parent,label){
  const el=document.createElement(name);el.className=cls;parent.append(el);if(label!==undefined)el.textContent=label;return el
 }
 function image64(data){let obj=new Image();obj.src="data:image/png;base64,"+data;return obj}
+function summary(){
+ const skip=stats.status==="not_examined",scope=$("scope"),n=num(stats.min_profiles);
+ const partial=stats.examined_profiles<info.old;
+ scope.replaceChildren();
+ scope.classList.toggle("caution",skip||partial);
+ if(skip){
+  say("title",tr("未运行自动检查","No windows examined"));
+  say("intro",tr("没有窗口达到检查条件。这份结果无法判断纸面是否有错。","No window qualified for automatic review. Surface quality is unknown."));
+  const width=stats.min_side;
+  if(stats.reason==="narrow_grid"){
+   element("strong","",scope,tr("原稿只有 "+info.rows+" × "+info.cols+" 格，窗口每边至少需要 "+width+" 格。","This "+info.rows+" × "+info.cols+" chart is too narrow. Each window needs at least "+width+" rows and "+width+" columns."));
+  }else if(stats.reason==="too_few_knots"){
+   element("strong","",scope,tr("单个窗口最多有 "+num(stats.max_window_knots)+" 个原稿点，至少要有 "+n+" 个点具备完整 CT 剖面。","At most "+num(stats.max_window_knots)+" chart knots in a window. At least "+n+" knots with full CT profiles are required in one window."));
+  }else{
+   element("strong","",scope,tr("原稿点数足够，但单个窗口最多只有 "+num(stats.max_window_profiles)+" 条完整 CT 剖面，至少需要 "+n+" 条。","Enough chart knots, but at most "+num(stats.max_window_profiles)+" full CT profiles in a window. At least "+n+" are required together."));
+  }
+  element("p","",scope,stats.reason==="incomplete_profiles"
+   ?tr("检查 CT 是否覆盖原稿两侧各 24 体素，并确认邻点足以确定法线。","Check CT coverage 24 voxels on each side and the neighboring knots needed for surface normals.")
+   :tr("可带上同一张原稿的相邻区域重新检查。请勿复制点或补零凑数。","Retry with more surrounding surface from the original chart. Avoid duplicating knots or padding with zeros."));
+ }else if(stats.reason==="fragmented_profiles"){
+  scope.classList.add("caution");
+  say("title",tr("已初查，完整剖面不连片","Examined · Profiles too fragmented"));
+  say("intro",tr("总数够初查，但没有足够大的连续区域可供提议。","Enough profiles for initial screening, but no connected region large enough to propose an edit."));
+  element("strong","",scope,tr("初查过的窗口内最大连片只有 "+stats.fragment_limit+" 个点，至少需要 "+n+" 个。对角相邻也计入。","Largest connected set in the examined windows "+stats.fragment_limit+" knots · Minimum "+n+". Diagonal neighbors count."));
+  element("p","",scope,tr("检查原稿缺口和 CT 覆盖。不要把不同区域的点加起来判断。","Check chart gaps and CT coverage. Separate islands cannot be added together."));
+ }else if(stats.reason==="too_few_views"){
+  scope.classList.add("caution");
+  say("title",tr("已初查，无法交叉核对","Too few distinct views for cross-checking"));
+  say("intro",tr("初查窗口共 "+num(stats.examined_windows)+" 次，重复取框不能算多票。原稿是否有错仍未知。","Initial window passes "+num(stats.examined_windows)+". Repeated views cannot add votes. Surface quality is unknown."));
+  element("strong","",scope,tr("需要 "+stats.min_views+" 组交叉核对，当前最多满足 "+stats.view_upper_bound+" 组。每组至少要有 "+stats.min_repeat+" 个原稿点能在不同的框里重复检查。","Cross-check groups needed "+stats.min_views+" · Possible at most "+stats.view_upper_bound+". Each group needs at least "+stats.min_repeat+" chart knots shared between different windows."));
+  element("p","",scope,tr("可以手动查看，或带上同一张原稿的相邻区域重试。","Inspect manually or retry with more surrounding surface from the original chart."));
+ }else{
+  say("title",info.count?tr("有 "+info.count+" 处建议待复核",info.count+" "+(info.count===1?"site":"sites")+" to review"):tr("已检查，未提出修改","Windows examined · No proposal"));
+  say("intro",info.count?tr("请逐处核对后再决定是否采用。原稿没有改动。","Review each site before deciding. The original chart is unchanged."):
+    stats.reason==="withheld"?tr("初步候选均未通过后续筛选。原稿仍可能有错。","No initial candidate passed the remaining checks. Errors may remain."):
+    tr("检查过的窗口没有给出候选。原稿仍可能有错。","The examined windows produced no candidate. Errors may remain."));
+  element("strong","",scope,tr("初查窗口共 "+num(stats.examined_windows)+" 次，覆盖 "+num(stats.examined_profiles)+" / "+num(info.old)+" 个原稿点的完整剖面。","Initial window passes "+num(stats.examined_windows)+" · Full profiles in those windows "+num(stats.examined_profiles)+" / "+num(info.old)+" chart knots."));
+  element("p","",scope,tr("重叠处的剖面只计一次。覆盖数不代表正确率。","Each profile counts once across overlapping passes. Coverage does not measure accuracy."));
+ }
+}
 const imgs=[shape,profiles].map(image64);
 async function start(){
+ document.body.classList.toggle("manual",!!manual);
+ const scan=manual?image64(manual):null;
+ if(scan)await scan.decode();
  await Promise.all(imgs.map(i=>i.decode()));
  const scene=$("chart");scene.width=info.cols;scene.height=info.rows;
  const ctx=scene.getContext("2d",{willReadFrequently:true});
@@ -69,7 +136,8 @@ async function start(){
  let plane=buffers[0],a=plane.data,b=buffers[1].data;
  for(let k=0;k<a.length;k+=4){
   const v=a[k];if(!a[k+3])continue;
-  if(b[k+3]){a[k]=18+.42*v;a[k+1]=119+.69*v;a[k+2]=109+.7*v}
+  if(b[k+3]&&scan){a[k]=24+.23*v;a[k+1]=75+.45*v;a[k+2]=69+.45*v}
+  else if(b[k+3]){a[k]=18+.42*v;a[k+1]=119+.69*v;a[k+2]=109+.7*v}
   else{a[k]=45+.41*v;a[k+1]=55+.43*v;a[k+2]=51+.42*v}
  }
  function show(i,scroll=false){
@@ -82,13 +150,71 @@ async function start(){
   });
   if(scroll&&innerWidth<=780)$("item"+i).scrollIntoView({block:"nearest"})
  }
+ let column=false,rowIndex=Math.floor(info.rows/2),colIndex=Math.floor(info.cols/2),center=true;
+ function inspect(){
+  const box=element("article","",$("cards"));
+  if(!scan){
+   element("strong","",box,tr("保留原稿，手动复核","Keep the source for manual review"));
+   const size=stats.preview_limit;
+   element("p","",box,stats.preview_unavailable==="no_samples"
+    ?tr("当前没有可显示的 CT 采样。请检查扫描覆盖范围。","No CT samples to display. Check scan coverage.")
+    :stats.preview_unavailable==="large_chart"
+    ?tr("本页仅为不超过 "+size+" × "+size+" 格的小稿提供空队列预览。请在原有查看器中核对 CT。","Empty-queue previews are limited to "+size+" × "+size+" knots. Check the CT in your existing viewer.")
+    :tr("如有可用采样，可加 --sections 输出到新目录，在本机按行或列查看剖面。","If CT samples are available, run with --sections in a fresh output folder to inspect profiles by row or column."));
+   return;
+  }
+  const head=element("div","row",box);
+  element("div","big",head,tr("手动查看 CT · 只读","CT profiles · Read only"));
+  const axis=element("div","axis",head),byRow=element("button","",axis,tr("按行","Row")),byCol=element("button","",axis,tr("按列","Column"));
+  element("p","small",box,tr("点选网格或拖动滑块，行列从 0 开始。下图横向沿原稿排列，纵向沿各点法线采样，单位为体素。","Click the grid or move the slider. Indices start at zero. Each vertical profile samples a local normal in voxels."));
+  const style=$("map").style;
+  style.setProperty("--step-x",info.cols<=40?100/info.cols+"%":"100%");
+  style.setProperty("--step-y",info.rows<=40?100/info.rows+"%":"100%");
+  const track=element("div","track",box),range=element("input","",track),label=element("output","",track);
+  range.type="range";range.min=0;range.id="position";label.htmlFor.add(range.id);
+  const band=element("div","strip",box),plot=element("canvas","",band);
+  const depth=scan.naturalHeight/info.rows;
+  plot.height=depth;
+  for(const [value,top] of [["−24","1%"],["0","50%"],["+24","99%"]])element("span","",band,value).style.top=top;
+  const toggle=element("label","small",box),check=element("input","",toggle);
+  check.type="checkbox";check.checked=center;toggle.append(tr(" 显示原稿位置（橙色虚线）"," Show source position (dashed orange)"));
+  check.onchange=()=>{center=check.checked;band.classList.toggle("center",center)};
+  check.onchange();
+  element("div","small",box,tr("灰度为插值 CT，青色斜纹表示缺失。这里无法确认纸层归属，也没有可写入的修改。","Grayscale shows interpolated CT. Teal stripes mark missing samples. Sheet identity is unverified. No edits are available."));
+  function render(){
+   const n=column?colIndex:rowIndex,limit=(column?info.cols:info.rows)-1;
+   byRow.setAttribute("aria-pressed",!column);byCol.setAttribute("aria-pressed",column);
+   range.max=limit;range.value=n;
+   const key=column?tr("列","Column"):tr("行","Row");
+   range.setAttribute("aria-label",key);label.value=key+" "+n+" / "+limit;
+   plot.setAttribute("aria-label",label.value+" CT");
+   say("guide",tr("选中","Selected ")+label.value);
+   style.setProperty("--x",(column?100*n/info.cols:0)+"%");
+   style.setProperty("--y",(column?0:100*n/info.rows)+"%");
+   style.setProperty("--w",(column?100/info.cols:100)+"%");
+   style.setProperty("--h",(column?100:100/info.rows)+"%");
+   plot.width=column?info.rows:info.cols;
+   const ink=plot.getContext("2d");ink.imageSmoothingEnabled=false;
+   if(column){
+    for(let y=0;y<info.rows;y++)ink.drawImage(scan,n,y*depth,1,depth,y,0,1,depth);
+   }else ink.drawImage(scan,0,n*depth,info.cols,depth,0,0,info.cols,depth);
+  }
+  byRow.onclick=()=>{column=false;render()};byCol.onclick=()=>{column=true;render()};
+  range.oninput=()=>{if(column)colIndex=+range.value;else rowIndex=+range.value;render()};
+  scene.onclick=e=>{
+   const r=scene.getBoundingClientRect();
+   rowIndex=Math.min(info.rows-1,Math.max(0,Math.floor((e.clientY-r.top)*info.rows/r.height)));
+   colIndex=Math.min(info.cols-1,Math.max(0,Math.floor((e.clientX-r.left)*info.cols/r.width)));
+   render()
+  };
+  render()
+ }
  function draw(){
   document.documentElement.lang=tr("zh","en");say("lang",tr("English","中文"));
-  say("title",tr(info.count?"找到了 "+info.count+" 处值得回看":"这次没有提议",info.count===1?"1 site to review":info.count?info.count+" sites to review":"No proposal on this pass"));
-  say("intro",tr("号码由程序自动标出。点开逐处核对，原稿仍保持原样。","Folio searches without a location hint. Inspect each proposal before deciding. The original chart is unchanged."));
+  summary();
   say("available",tr("完整剖面","Full profiles"));say("rest",tr("原稿，剖面不足","Incomplete profile"));say("void",tr("无原稿","No chart"));
   let pct=(info.seen*100/info.old).toFixed(1)+"%";
-  say("coverage",tr("原稿共 "+num(info.old)+" 个结点，其中 "+num(info.seen)+" 个能看全前后 49 个采样点，占 "+pct+"。图是网格的行列位置，明暗表示朝向。","Full 49-sample profiles at "+num(info.seen)+" of "+num(info.old)+" existing knots ("+pct+"). This is a chart index map shaded by orientation."));
+  say("coverage",tr("原稿 "+num(info.old)+" 点中，"+num(info.seen)+" 点有完整的 49 点剖面。剖面可用率 "+pct+"，不表示检查通过。","Full 49-sample profiles at "+num(info.seen)+" of "+num(info.old)+" knots ("+pct+" availability). This does not establish correctness."));
   say("note",tr("就算几次都沿着同一条纹路走，也可能走错纸层。没有标记的地方仍可能出错。","Several passes can follow the same wrong sheet. Unmarked regions may still contain errors."));
   say("explain",tr("这些位置怎么选出来的？","How did it find these sites?"));
   say("method",tr("先在小框换起点追线，再扩大到最多 113 × 113 格，边界处会裁短。至少三组有不同的框或起点，在局部同意，才向深处复查追线中断的位置。"+(info.mode==="core"?"只保留最大内核周边。":"撤回窄口后部分小支上的改动。")+"不填原稿空洞。票数只描述收边前的整框。","Expand a nominated crop to at most 113 × 113, clipped at chart edges. Three groups with distinct crops or starts must agree locally before deeper tracing. "+(info.mode==="core"?"Keep only the largest core and its surroundings. ":"Retract parts of smaller branches. ")+"Chart holes remain untouched. Votes do not certify final points."));
@@ -96,7 +222,6 @@ async function start(){
   say("hash","SHA-256   "+info.source);
   say("private",tr("仅合成数据","Synthetic data only"));
   $("cards").replaceChildren();document.querySelectorAll(".pin").forEach(p=>p.remove());
-  if(!items.length)element("article","",$("cards"),tr("保留原稿。可先确认扫描覆盖范围，再决定是否手动检查。","Keep the source as it stands. Check coverage before reviewing the surface manually."));
   items.forEach((a,i)=>{
    const [y,h,x,w]=a.box,n=nn(a.number),box=element("article","",$("cards"));box.id="item"+i;
    const pin=element("button","pin",$("map"),n);pin.id="pin"+i;
@@ -115,10 +240,10 @@ async function start(){
    if(a.files["slice.html"])element("a","primary",actions,tr("切开原始 CT","Slice the CT")).href=n+"/slice.html";
    element("a","",actions,tr("检查改动","Inspect edits")).href=n+"/review.html";
   });
-  show(selected)
+  if(items.length)show(selected);else{show(0);inspect()}
  }
  $("lang").onclick=()=>{zh=!zh;draw()};draw()
 }
-start();
+start().catch(()=>say("scope",tr("无法加载检查记录。请勿据此修改原稿。","Cannot load review. Do not edit from this page.")));
 </script>
 </body></html>
